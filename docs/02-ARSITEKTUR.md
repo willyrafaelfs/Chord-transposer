@@ -1,0 +1,212 @@
+# 02 — Arsitektur
+
+## Prinsip
+
+- **Core murni** (`src/core/`): logika musik tanpa DOM & tanpa storage. 100% dites.
+- **Store** (`src/store/`): satu-satunya tempat yang membaca/menulis `localStorage`.
+- **UI** (`src/ui/`): membaca store, memanggil core, merender DOM.
+- Alur satu arah: `teks asli + offset + easyLevel → core → model tampilan → render`.
+
+## Struktur folder
+
+```
+chord-transposer/
+├─ CLAUDE.md
+├─ docs/
+├─ index.html
+├─ package.json
+├─ tsconfig.json
+├─ vite.config.ts
+├─ public/
+│  └─ icons/                 (fase PWA)
+├─ src/
+│  ├─ main.ts                → bootstrap + router hash
+│  ├─ styles/
+│  │  └─ main.css
+│  ├─ core/
+│  │  ├─ notes.ts            → nama nada, pitch class, tabel # dan b
+│  │  ├─ keys.ts             → daftar kunci, aturan #/b per kunci, hitung offset
+│  │  ├─ chord.ts            → parseChord, formatChord, transposeChord
+│  │  ├─ quality.ts          → analisis kualitas chord (terts, kwint, ekstensi) & core chord
+│  │  ├─ parser.ts           → deteksi format, deteksi baris chord, tokenisasi
+│  │  ├─ transposer.ts       → transpose seluruh lagu + jaga perataan kolom
+│  │  ├─ voicings.ts         → tabel bentuk chord + generator barre & power chord
+│  │  ├─ fretboard.ts        → hitung nada dari fret (dipakai test validasi & diagram)
+│  │  ├─ simplifier.ts       → tangga Mode Mudah
+│  │  └─ key-difficulty.ts   → skor kesulitan per kunci (lencana)
+│  ├─ store/
+│  │  ├─ schema.ts           → tipe data tersimpan + versi + migrasi
+│  │  └─ store.ts            → load/save, CRUD lagu & setlist, export/import
+│  └─ ui/
+│     ├─ router.ts
+│     ├─ components/         → tombol, dialog, diagram chord (SVG)
+│     ├─ screens/
+│     │  ├─ library.ts       → daftar lagu + cari
+│     │  ├─ editor.ts        → tambah/edit lagu
+│     │  ├─ viewer.ts        → tampilan lagu + kontrol (mode panggung)
+│     │  ├─ setlists.ts      → daftar & edit setlist
+│     │  └─ settings.ts
+│     └─ platform/
+│        ├─ wake-lock.ts
+│        └─ auto-scroll.ts
+└─ tests/
+   ├─ notes.test.ts
+   ├─ keys.test.ts
+   ├─ chord.test.ts
+   ├─ parser.test.ts
+   ├─ transposer.test.ts
+   ├─ voicings.test.ts       → validasi nada setiap bentuk chord
+   ├─ simplifier.test.ts
+   └─ key-difficulty.test.ts
+```
+
+## Tipe data inti (core)
+
+```ts
+// notes.ts
+export type PitchClass = 0|1|2|3|4|5|6|7|8|9|10|11;
+export type Accidental = 'sharp' | 'flat';
+
+// keys.ts
+export type KeyName = string;           // "C", "Eb", "F#m", "Bbm", ...
+export interface KeyInfo {
+  name: KeyName;
+  root: PitchClass;
+  minor: boolean;
+  accidental: Accidental;               // dipakai saat menulis nama chord hasil transpose
+}
+
+// chord.ts
+export interface Chord {
+  root: PitchClass;
+  rootText: string;                     // ejaan asli, mis. "Bb"
+  quality: string;                      // teks apa adanya setelah root, mis. "m7b5", "sus4", "7(#9)"
+  bass?: PitchClass;
+  bassText?: string;
+}
+
+// quality.ts
+export type Third = 'major' | 'minor' | 'sus2' | 'sus4' | 'none';
+export type Fifth = 'perfect' | 'dim' | 'aug';
+export interface QualityInfo {
+  third: Third;
+  fifth: Fifth;
+  extensions: string[];                 // "7", "maj7", "9", "add9", "6", ...
+  coreQuality: string;                  // "", "m", "dim", "aug", "sus2", "sus4", "5"
+}
+
+// parser.ts
+export type SongFormat = 'above' | 'inline';
+export interface ChordToken { col: number; text: string; chord: Chord | null }  // null = label/simbol
+export type ParsedLine =
+  | { kind: 'chords'; tokens: ChordToken[] }   // baris chord (format above, atau hasil konversi inline)
+  | { kind: 'lyric'; text: string }
+  | { kind: 'blank' };
+
+// voicings.ts
+export type Fret = number | null;               // null = senar tidak dibunyikan (x)
+export interface Voicing {
+  frets: Fret[];                                // 6 elemen, senar E rendah → e tinggi
+  level: 1 | 2 | 3;                             // 1 mudah, 2 sedang, 3 barre penuh/sulit
+  kind: 'full' | 'mini';
+}
+
+// simplifier.ts
+export type EasyLevel = 'original' | 'simple' | 'easiest';
+export interface PlayedChord {
+  original: string;        // chord setelah transpose, mis. "A/C#"
+  played: string;          // chord yang dimainkan, mis. "A"
+  voicing: Voicing | null;
+  step: 0 | 1 | 2 | 3 | 4 | 5;
+}
+```
+
+## Data tersimpan (store)
+
+Satu key `localStorage`: `chord-transposer:v1`.
+
+```ts
+interface StoredData {
+  version: 1;
+  songs: Song[];
+  setlists: Setlist[];
+  settings: Settings;
+}
+
+interface Song {
+  id: string;                    // crypto.randomUUID()
+  title: string;
+  artist?: string;
+  originalKey: KeyName;          // kunci saat lagu ditulis
+  content: string;               // TEKS ASLI, tidak pernah diubah oleh transpose
+  lastOffset: number;            // -11..11, kunci terakhir dipakai
+  lastEasyLevel: EasyLevel;
+  createdAt: number;             // Date.now()
+  updatedAt: number;
+}
+
+interface Setlist {
+  id: string;
+  name: string;
+  date?: string;                 // "YYYY-MM-DD" (tanggal lokal)
+  items: { songId: string; offset: number; easyLevel: EasyLevel }[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+interface Settings {
+  fontSize: number;              // px, default 18
+  fitToScreen: boolean;          // default true
+  showOriginalChord: boolean;    // default true
+  defaultEasyLevel: EasyLevel;   // default 'simple'
+  scrollSpeed: number;           // px per detik, default 20
+  theme: 'dark' | 'light';       // default 'dark'
+}
+```
+
+Aturan store:
+- Semua akses `localStorage` dibungkus `try/catch`. Kalau gagal, aplikasi tetap jalan (data di memori) dan tampilkan peringatan.
+- Kalau `version` berubah di masa depan, tulis fungsi migrasi di `schema.ts`. Jangan pernah membuang data lama.
+- Import JSON: validasi struktur dulu, tampilkan ringkasan ("12 lagu, 2 setlist"), minta konfirmasi, lalu gabungkan berdasarkan `id`.
+
+## Alur data saat menampilkan lagu
+
+```
+Song.content ──► parser.parseSong()            → ParsedLine[]
+                 │
+offset ─────────►transposer.transposeSong()    → ParsedLine[] (chord sudah digeser, kolom sudah dirapikan)
+                 │
+easyLevel ──────►simplifier.simplifySong()     → ParsedLine[] + Map<string, PlayedChord>
+                 │
+                 ▼
+            ui/screens/viewer.ts (render)
+```
+
+Fungsi utama yang diekspos core:
+
+```ts
+parseSong(text: string): { format: SongFormat; lines: ParsedLine[] }
+transposeSong(lines: ParsedLine[], offset: number, targetKey: KeyInfo): ParsedLine[]
+simplifyChord(chord: string, level: EasyLevel): PlayedChord
+simplifySong(lines: ParsedLine[], level: EasyLevel): { lines: ParsedLine[]; played: Map<string, PlayedChord> }
+keyDifficulty(lines: ParsedLine[], originalKey: KeyInfo, level: EasyLevel): Map<KeyName, 1 | 2 | 3>
+```
+
+## Routing (hash)
+
+| Hash | Layar |
+|---|---|
+| `#/` | Perpustakaan |
+| `#/song/new` | Editor (baru) |
+| `#/song/:id/edit` | Editor (ubah) |
+| `#/song/:id` | Tampilan lagu |
+| `#/setlists` | Daftar setlist |
+| `#/setlist/:id` | Edit setlist |
+| `#/setlist/:id/play/:index` | Tampilan lagu dalam setlist |
+| `#/settings` | Pengaturan |
+
+## Deploy
+
+Wake Lock dan PWA **wajib HTTPS**. Saat `npm run dev -- --host` dibuka dari HP lewat IP lokal
+(http), keduanya tidak aktif — itu normal. Untuk pemakaian nyata, deploy `dist/` ke
+GitHub Pages / Netlify / Vercel (semuanya gratis & HTTPS).

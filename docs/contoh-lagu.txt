@@ -1,0 +1,29 @@
+Judul: Lagu Contoh
+Kunci asli: C
+(Lirik karangan sendiri, hanya untuk uji aplikasi)
+
+Intro: C  G/B  Am  F   x2
+
+Verse 1:
+C              G/B
+Pagi ini kubuka jendela
+Am             Em
+Angin datang membawa lagu
+F              C/E
+Langkah kecil di jalan basah
+Dm7            G    Gsus4  G
+Menuju rumah yang kutunggu
+
+Reff:
+F         G          Em       Am
+Bernyanyilah, hati yang bersyukur
+Dm7           G/B        C
+Hari ini tak akan sia-sia
+F         G          Em       A7
+Bernyanyilah, walau langit mendung
+Dm7     G        C    Csus4  C
+Ada terang di ujung sana
+
+Interlude: | F . . . | G . . . | Em . . . | Am . . . |
+
+Outro: F  G  C   N.C.
