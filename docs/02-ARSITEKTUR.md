@@ -207,8 +207,9 @@ Fungsi utama yang diekspos core:
 parseSong(text: string): { format: SongFormat; lines: ParsedLine[] }
 transposeSong(lines: ParsedLine[], offset: number, targetKey: KeyInfo): ParsedLine[]
 simplifyChord(chord: string, level: EasyLevel): PlayedChord
-simplifySong(lines: ParsedLine[], level: EasyLevel): { lines: ParsedLine[]; played: Map<string, PlayedChord> }
-keyDifficulty(lines: ParsedLine[], originalKey: KeyInfo, level: EasyLevel): Map<KeyName, 1 | 2 | 3>
+simplifySong(lines: ParsedLine[], level: EasyLevel, cache?: Map<string, PlayedChord>): { lines: ParsedLine[]; played: Map<string, PlayedChord> }
+keyDifficulty(lines: ParsedLine[], originalKey: KeyInfo, level: EasyLevel, cache?: Map<string, PlayedChord>): Map<KeyName, 1 | 2 | 3>
+// cache opsional (kunci `level|chord`), dimiliki pemanggil (mis. layar lagu) — core tetap tanpa state global
 ```
 
 ## Routing (hash)
