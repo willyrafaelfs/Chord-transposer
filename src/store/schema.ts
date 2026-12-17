@@ -167,7 +167,7 @@ function normalizeSetlist(raw: unknown, onDrop: () => void): Setlist | null {
     createdAt,
     updatedAt: num(raw.updatedAt, createdAt),
   };
-  if (typeof raw.date === 'string' && raw.date !== '') setlist.date = raw.date;
+  if (isLocalDate(raw.date)) setlist.date = raw.date;
   return setlist;
 }
 
@@ -182,6 +182,16 @@ function normalizeSettings(raw: unknown): Settings {
     scrollSpeed: numInRange(s.scrollSpeed, SCROLL_SPEED_RANGE, d.scrollSpeed),
     theme: s.theme === 'light' || s.theme === 'dark' ? s.theme : d.theme,
   };
+}
+
+/** Tanggal lokal "YYYY-MM-DD" yang benar-benar ada di kalender. */
+export function isLocalDate(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 }
 
 function clampToRange(value: unknown, range: { min: number; max: number }, fallback: number): number {

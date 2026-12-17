@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, SCHEMA_VERSION, emptyData, mergeSettings, normalizeDraft, normalizeStoredData } from '../src/store/schema';
+import { DEFAULT_SETTINGS, SCHEMA_VERSION, emptyData, isLocalDate, mergeSettings, normalizeDraft, normalizeStoredData } from '../src/store/schema';
 import type { Settings, Song, StoredData } from '../src/store/schema';
 
 const song: Song = {
@@ -174,5 +174,23 @@ describe('mergeSettings', () => {
     const current = { ...DEFAULT_SETTINGS };
     mergeSettings(current, { fontSize: 24 });
     expect(current).toEqual(DEFAULT_SETTINGS);
+  });
+});
+
+describe('isLocalDate', () => {
+  it.each([
+    ['2026-12-20', true],
+    ['2024-02-29', true],
+    ['2026-02-29', false],
+    ['2026-13-01', false],
+    ['20-12-2026', false],
+    ['2026-1-5', false],
+    ['', false],
+  ])('%s → %s', (value, ok) => {
+    expect(isLocalDate(value)).toBe(ok);
+  });
+
+  it('bukan string → false', () => {
+    expect(isLocalDate(20261220)).toBe(false);
   });
 });
