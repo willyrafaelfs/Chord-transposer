@@ -75,3 +75,18 @@ export function keyOffset(from: KeyInfo, to: KeyInfo): number {
 export function transposeKey(key: KeyInfo, offset: number): KeyInfo {
   return keyFromPc(toPitchClass(key.root + offset), key.minor);
 }
+
+/** Offset untuk ditampilkan: `+2`, `−2` (tanda minus U+2212), atau `0`. Dinormalkan dulu. */
+export function formatOffset(offset: number): string {
+  const n = normalizeOffset(offset);
+  if (n > 0) return `+${n}`;
+  if (n < 0) return `−${-n}`;
+  return '0';
+}
+
+/** Teks info kunci (§2): `Asli C → Sekarang D (+2)`, atau `Kunci asli: C` kalau offset 0. */
+export function keyInfoText(original: KeyInfo, offset: number): string {
+  if (normalizeOffset(offset) === 0) return `Kunci asli: ${original.name}`;
+  const current = transposeKey(original, offset);
+  return `Asli ${original.name} → Sekarang ${current.name} (${formatOffset(offset)})`;
+}

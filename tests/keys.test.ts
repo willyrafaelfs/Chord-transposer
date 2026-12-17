@@ -3,6 +3,8 @@ import {
   ALL_KEYS,
   MAJOR_KEY_NAMES,
   MINOR_KEY_NAMES,
+  formatOffset,
+  keyInfoText,
   keyOffset,
   keysOfMode,
   normalizeOffset,
@@ -117,5 +119,30 @@ describe('transposeKey', () => {
     expect(transposeKey(key('Am'), 1).name).toBe('Bbm');
     expect(transposeKey(key('Am'), -2).name).toBe('Gm');
     expect(transposeKey(key('Em'), 12).name).toBe('Em');
+  });
+});
+
+describe('formatOffset & keyInfoText — §2 (teks info)', () => {
+  it.each([
+    [2, '+2'],
+    [-2, '−2'],
+    [6, '+6'],
+    [-1, '−1'],
+    [0, '0'],
+    [11, '−1'],
+  ])('formatOffset(%i) = %s', (offset, text) => {
+    expect(formatOffset(offset)).toBe(text);
+  });
+
+  it.each([
+    ['C', 2, 'Asli C → Sekarang D (+2)'],
+    ['C', -2, 'Asli C → Sekarang Bb (−2)'],
+    ['C', 6, 'Asli C → Sekarang F# (+6)'],
+    ['C', 11, 'Asli C → Sekarang B (−1)'],
+    ['Am', 1, 'Asli Am → Sekarang Bbm (+1)'],
+    ['C', 0, 'Kunci asli: C'],
+    ['C', 12, 'Kunci asli: C'],
+  ])('%s %i → %s', (original, offset, text) => {
+    expect(keyInfoText(key(original), offset)).toBe(text);
   });
 });
