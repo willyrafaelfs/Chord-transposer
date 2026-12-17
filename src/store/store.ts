@@ -1,2 +1,277 @@
-// Satu-satunya modul yang membaca/menulis localStorage (key: chord-transposer:v1).
-// TODO (Fase 4): load/save dengan try/catch, CRUD lagu & setlist; export/import di Fase 10.
+// Satu-satunya modul yang membaca/menulis localStorage. Semua akses dibungkus try/catch:
+// kalau penyimpanan gagal, aplikasi tetap jalan dengan data di memori + peringatan.
+// Lihat docs/02-ARSITEKTUR.md bagian "Data tersimpan (store)".
+import { normalizeOffset, parseKey } from '../core/keys';
+import type { KeyName } from '../core/keys';
+import { emptyData, normalizeDraft, normalizeStoredData } from './schema';
+import type { EditorDraft, NormalizeResult, Settings, Song, StoredData } from './schema';
+
+export const STORAGE_KEY = 'chord-transposer:v1';
+export const DRAFT_KEY = 'chord-transposer:draft';
+export const BACKUP_KEY_PREFIX = 'chord-transposer:backup:';
+
+/** Bagian dari `Storage` yang dipakai (supaya bisa diganti tiruan di test). */
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+export interface StoreOptions {
+  storage: StorageLike | null;
+  now?: () => number;
+  newId?: () => string;
+}
+
+export interface SongInput {
+  title: string;
+  artist: string;
+  originalKey: KeyName;
+  /** Teks asli; disimpan persis apa adanya. */
+  content: string;
+}
+
+export type DraftInput = Omit<EditorDraft, 'savedAt'>;
+
+/**
+ * - `unavailable`: localStorage tidak ada/ditolak browser.
+ * - `read-failed`: gagal membaca; tidak menulis apa pun supaya data lama tidak tertimpa.
+ * - `write-failed`: gagal menyimpan (mis. kuota penuh); dicoba lagi di perubahan berikutnya.
+ * - `corrupt`: data rusak; salinannya disimpan di key backup.
+ * - `newer`: data dari versi aplikasi yang lebih baru; tidak ditimpa.
+ */
+export type StoreWarning = 'unavailable' | 'read-failed' | 'write-failed' | 'corrupt' | 'newer';
+
+export interface StoreStatus {
+  /** `false` = perubahan hanya ada di memori dan hilang saat halaman ditutup. */
+  persistent: boolean;
+  warning: StoreWarning | null;
+}
+
+export interface Store {
+  status(): StoreStatus;
+  /** Urut terakhir dibuka (terbaru di atas). `query` mencari judul/artis tanpa peduli huruf besar/kecil. */
+  listSongs(query?: string): Song[];
+  getSong(id: string): Song | null;
+  createSong(input: SongInput): Song;
+  updateSong(id: string, input: SongInput): Song | null;
+  deleteSong(id: string): boolean;
+  markOpened(id: string): void;
+  setLastOffset(id: string, offset: number): void;
+  getSettings(): Settings;
+  getDraft(): EditorDraft | null;
+  saveDraft(draft: DraftInput): void;
+  clearDraft(): void;
+}
+
+function clone<T>(value: T): T {
+  return structuredClone(value);
+}
+
+function normalizedKey(name: KeyName): KeyName {
+  const key = parseKey(name);
+  if (!key) throw new Error(`Kunci tidak valid: ${name}`);
+  return key.name;
+}
+
+function parseJson(raw: string): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+export function createStore(options: StoreOptions): Store {
+  const storage = options.storage;
+  const now = options.now ?? (() => Date.now());
+  const newId = options.newId ?? (() => crypto.randomUUID());
+
+  let persistent = storage !== null;
+  let warning: StoreWarning | null = storage ? null : 'unavailable';
+  let data: StoredData = emptyData();
+  let draft: EditorDraft | null = null;
+
+  const backup = (raw: string): void => {
+    warning = 'corrupt';
+    try {
+      storage?.setItem(`${BACKUP_KEY_PREFIX}${now()}`, raw);
+    } catch {
+      persistent = false; // tanpa backup, data asli tidak boleh ditimpa
+    }
+  };
+
+  const load = (s: StorageLike): void => {
+    let raw: string | null;
+    let rawDraft: string | null;
+    try {
+      raw = s.getItem(STORAGE_KEY);
+      rawDraft = s.getItem(DRAFT_KEY);
+    } catch {
+      persistent = false;
+      warning = 'read-failed';
+      return;
+    }
+
+    if (rawDraft !== null) draft = normalizeDraft(parseJson(rawDraft));
+    if (raw === null) return;
+
+    const parsed = parseJson(raw);
+    const result: NormalizeResult =
+      parsed === undefined ? { ok: false, reason: 'invalid' } : normalizeStoredData(parsed);
+    if (result.ok) {
+      data = result.data;
+      if (result.dropped > 0) backup(raw);
+    } else if (result.reason === 'newer') {
+      persistent = false;
+      warning = 'newer';
+    } else {
+      backup(raw);
+    }
+  };
+
+  if (storage) load(storage);
+
+  const persist = (): void => {
+    if (!persistent || !storage) return;
+    try {
+      storage.setItem(STORAGE_KEY, JSON.stringify(data));
+      if (warning === 'write-failed') warning = null;
+    } catch {
+      warning = 'write-failed';
+    }
+  };
+
+  const persistDraft = (): void => {
+    if (!persistent || !storage) return;
+    try {
+      if (draft) storage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      else storage.removeItem(DRAFT_KEY);
+    } catch {
+      // Draft tidak kritis: tetap ada di memori.
+    }
+  };
+
+  const findSong = (id: string): Song | undefined => data.songs.find((song) => song.id === id);
+
+  const applyInput = (song: Song, input: SongInput): void => {
+    song.title = input.title.trim();
+    song.originalKey = normalizedKey(input.originalKey);
+    song.content = input.content;
+    const artist = input.artist.trim();
+    if (artist) song.artist = artist;
+    else delete song.artist;
+  };
+
+  return {
+    status: () => ({ persistent, warning }),
+
+    listSongs(query = '') {
+      const q = query.trim().toLowerCase();
+      const matches = q
+        ? data.songs.filter(
+            (song) => song.title.toLowerCase().includes(q) || (song.artist ?? '').toLowerCase().includes(q),
+          )
+        : data.songs;
+      return clone(
+        [...matches].sort((a, b) => b.lastOpenedAt - a.lastOpenedAt || a.title.localeCompare(b.title, 'id')),
+      );
+    },
+
+    getSong(id) {
+      const song = findSong(id);
+      return song ? clone(song) : null;
+    },
+
+    createSong(input) {
+      const time = now();
+      const song: Song = {
+        id: newId(),
+        title: '',
+        originalKey: 'C',
+        content: '',
+        lastOffset: 0,
+        lastEasyLevel: data.settings.defaultEasyLevel,
+        createdAt: time,
+        updatedAt: time,
+        lastOpenedAt: time,
+      };
+      applyInput(song, input);
+      data.songs.push(song);
+      persist();
+      return clone(song);
+    },
+
+    updateSong(id, input) {
+      const song = findSong(id);
+      if (!song) return null;
+      applyInput(song, input);
+      song.updatedAt = now();
+      persist();
+      return clone(song);
+    },
+
+    deleteSong(id) {
+      const before = data.songs.length;
+      data.songs = data.songs.filter((song) => song.id !== id);
+      if (data.songs.length === before) return false;
+      for (const setlist of data.setlists) {
+        setlist.items = setlist.items.filter((item) => item.songId !== id);
+      }
+      persist();
+      if (draft?.songId === id) {
+        draft = null;
+        persistDraft();
+      }
+      return true;
+    },
+
+    markOpened(id) {
+      const song = findSong(id);
+      if (!song) return;
+      song.lastOpenedAt = now();
+      persist();
+    },
+
+    setLastOffset(id, offset) {
+      const song = findSong(id);
+      if (!song) return;
+      const next = normalizeOffset(offset);
+      if (song.lastOffset === next) return;
+      song.lastOffset = next;
+      persist();
+    },
+
+    getSettings: () => clone(data.settings),
+
+    getDraft: () => (draft ? clone(draft) : null),
+
+    saveDraft(input) {
+      draft = { ...input, savedAt: now() };
+      persistDraft();
+    },
+
+    clearDraft() {
+      draft = null;
+      persistDraft();
+    },
+  };
+}
+
+function browserStorage(): StorageLike | null {
+  // Membaca `window.localStorage` saja bisa melempar error (mis. cookie diblokir).
+  // Gagal tulis (kuota penuh, mode privat) ditangani per operasi lewat peringatan `write-failed`.
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+let appStore: Store | null = null;
+
+/** Store aplikasi (memakai localStorage browser). Dibuat sekali saat pertama dipakai. */
+export function getStore(): Store {
+  appStore ??= createStore({ storage: browserStorage() });
+  return appStore;
+}
