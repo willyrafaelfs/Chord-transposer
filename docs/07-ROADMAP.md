@@ -55,11 +55,11 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] Lencana tampil di dropdown kunci, dihitung ulang hanya saat lagu/level berubah
 
 ## Fase 8 — Mode panggung
-- [ ] Ketuk untuk sembunyikan/tampilkan kontrol
-- [ ] Ukuran font A−/A+ dan Pas layar
-- [ ] Wake Lock (+ minta ulang saat kembali ke tab)
-- [ ] Auto-scroll dengan kecepatan diatur, berhenti saat disentuh
-- [ ] Tema gelap/terang, layar pengaturan
+- [x] Ketuk untuk sembunyikan/tampilkan kontrol
+- [x] Ukuran font A−/A+ dan Pas layar
+- [x] Wake Lock (+ minta ulang saat kembali ke tab)
+- [x] Auto-scroll dengan kecepatan diatur, berhenti saat disentuh
+- [x] Tema gelap/terang, layar pengaturan
 
 ## Fase 9 — Setlist
 - [ ] CRUD setlist, tambah lagu, urutkan ↑↓
