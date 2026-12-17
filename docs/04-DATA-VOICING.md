@@ -123,6 +123,25 @@ root & terts ada, dan untuk slash chord nada terendah = bass). Test validasi waj
 | F/A | x03211 | 2 | full |
 | F/C | x33211 | 3 | full |
 
+## Lookup bentuk
+
+Bentuk dicari berdasarkan **pitch class root + kualitas + pitch class bass** (bukan ejaan nada,
+jadi `C#` dan `Db` memakai data yang sama). Sebelum dicari, ejaan kualitas yang setara
+disamakan dengan ejaan tabel. Penyamaan berlaku untuk **seluruh teks kualitas** (bukan potongan),
+dan teks chord yang ditampilkan tidak berubah:
+
+| Ditulis | Dicari sebagai |
+|---|---|
+| `M7`, `Δ7`, `Δ`, `^7` | `maj7` |
+| `min`, `-` | `m` |
+| `min7`, `-7` | `m7` |
+| `ø`, `ø7` | `m7b5` |
+| `°` | `dim` |
+| `sus` | `sus4` |
+
+Urutan hasil: bentuk dari tabel (urutan tabel), lalu hasil generator kalau tabel tidak punya
+bentuk `full` (lihat di bawah). Kualitas `5` (tanpa bass) memakai generator power chord.
+
 ## Substitusi warna (`COLOR_SUBS`, dipakai di step 4)
 
 Diisi **manual**. Hanya pasangan yang memang enak dan mudah. Aturan pengaman di
