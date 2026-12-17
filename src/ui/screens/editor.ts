@@ -4,13 +4,16 @@ import { MAJOR_KEY_NAMES, MINOR_KEY_NAMES } from '../../core/keys';
 import { collectChords, parseSong } from '../../core/parser';
 import type { SongFormat } from '../../core/parser';
 import { getStore } from '../../store/store';
+import type { Song } from '../../store/schema';
 import type { SongInput } from '../../store/store';
 import { confirmDialog } from '../components/dialog';
 import { h, option } from '../components/dom';
 import { renderSong } from '../components/song-view';
+import { showToast } from '../components/toast';
 import { navigate, replacePath } from '../router';
 import type { RouteParams, Screen } from '../router';
 import { warnIfStorageProblem } from '../storage-warning';
+import { SAVE_FAILED_MESSAGE } from '../text';
 
 const DEBOUNCE_MS = 300;
 const LIBRARY_PATH = '/';
@@ -148,10 +151,15 @@ export function renderEditor(params: RouteParams): Screen {
 
   // ---------- info format & pratinjau ----------
 
+  /** Status tombol Simpan diperbarui langsung (tanpa debounce) supaya bisa langsung diketuk. */
+  function updateSaveButton(): void {
+    saveButton.disabled = contentInput.value.trim() === '';
+  }
+
   function refresh(): void {
     const text = contentInput.value;
     const isEmpty = text.trim() === '';
-    saveButton.disabled = isEmpty;
+    updateSaveButton();
 
     if (isEmpty) {
       status.textContent = 'Tempel lirik + chord untuk mulai.';
@@ -172,6 +180,7 @@ export function renderEditor(params: RouteParams): Screen {
 
   let timer: number | undefined;
   const onEdit = (): void => {
+    updateSaveButton();
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       refresh();
@@ -201,7 +210,14 @@ export function renderEditor(params: RouteParams): Screen {
   saveButton.addEventListener('click', () => {
     const input = values();
     if (input.content.trim() === '') return;
-    const saved = songId === null ? store.createSong(input) : store.updateSong(songId, input);
+    let saved: Song | null;
+    try {
+      saved = songId === null ? store.createSong(input) : store.updateSong(songId, input);
+    } catch (error) {
+      console.error(error);
+      showToast(SAVE_FAILED_MESSAGE, 'warning'); // jangan gagal diam-diam; draft tetap tersimpan
+      return;
+    }
     if (!saved) return;
     finished = true;
     clearOwnDraft();
