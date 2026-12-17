@@ -172,7 +172,9 @@ Chord pengganti sah **hanya jika**:
 2. **third sama** dan **fifth sama** dengan chord asli.
 
 Pengecualian satu-satunya: power chord (langkah 5) boleh dipakai walau third = none,
-karena tidak punya terts sehingga tidak pernah bentrok.
+karena tidak punya terts sehingga tidak pernah bentrok. Pengecualian ini **hanya** untuk chord
+asli dengan third major/minor dan fifth perfect; chord **sus** tidak pernah diganti power chord
+(nada sus tidak boleh dibuang).
 
 Yang **tidak pernah** boleh: mayor jadi minor, minor jadi mayor, mengganti root, membuang
 `b5`/`#5`/`dim`/`aug`, membuang `sus`.

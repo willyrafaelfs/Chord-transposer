@@ -97,7 +97,10 @@ export interface QualityInfo {
 
 // parser.ts
 export type SongFormat = 'above' | 'inline';
-export interface ChordToken { col: number; text: string; chord: Chord | null }  // null = label/simbol
+export interface ChordToken {
+  col: number; text: string; chord: Chord | null;  // null = label/simbol
+  original?: string;                              // diisi Mode Mudah: chord hasil transpose sebelum diganti
+}
 export type ParsedLine =
   | { kind: 'chords'; tokens: ChordToken[] }   // baris chord (format above, atau hasil konversi inline)
   | { kind: 'lyric'; text: string }
