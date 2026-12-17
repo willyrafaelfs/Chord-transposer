@@ -67,8 +67,8 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] Mode panggung dalam setlist: ◀ ▶, swipe, posisi `2/8`
 
 ## Fase 10 — Export/import, PWA, deploy
-- [ ] Export & import JSON (validasi + ringkasan + konfirmasi + gabung per id)
-- [ ] PWA: manifest, ikon, service worker (offline setelah kunjungan pertama)
+- [x] Export & import JSON (validasi + ringkasan + konfirmasi + gabung per id)
+- [x] PWA: manifest, ikon, service worker (offline setelah kunjungan pertama)
 - [ ] Deploy ke hosting HTTPS (GitHub Pages / Netlify / Vercel)
 - [ ] Wake Lock & "Tambahkan ke layar utama" dicoba di HP
 
