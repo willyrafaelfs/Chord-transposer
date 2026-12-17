@@ -182,6 +182,24 @@ describe('lastOffset', () => {
   });
 });
 
+describe('lastEasyLevel', () => {
+  it('disimpan per lagu, tidak mengubah updatedAt maupun isi', () => {
+    const store = makeStore();
+    const song = store.createSong(input);
+    expect(song.lastEasyLevel).toBe('simple');
+    clock = 5000;
+    store.setLastEasyLevel(song.id, 'easiest');
+    expect(store.getSong(song.id)).toMatchObject({ lastEasyLevel: 'easiest', updatedAt: 1000, content: input.content });
+    expect(makeStore().getSong(song.id)?.lastEasyLevel).toBe('easiest');
+  });
+
+  it('id yang tidak ada diabaikan', () => {
+    const store = makeStore();
+    store.setLastEasyLevel('tidak-ada', 'original');
+    expect(storage.writes).toBe(0);
+  });
+});
+
 describe('draft editor', () => {
   it('disimpan di key terpisah dan terbaca lagi', () => {
     const store = makeStore();

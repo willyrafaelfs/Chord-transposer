@@ -3,6 +3,7 @@
 // Lihat docs/02-ARSITEKTUR.md bagian "Data tersimpan (store)".
 import { normalizeOffset, parseKey } from '../core/keys';
 import type { KeyName } from '../core/keys';
+import type { EasyLevel } from '../core/simplifier';
 import { emptyData, normalizeDraft, normalizeStoredData } from './schema';
 import type { EditorDraft, NormalizeResult, Settings, Song, StoredData } from './schema';
 
@@ -58,6 +59,7 @@ export interface Store {
   deleteSong(id: string): boolean;
   markOpened(id: string): void;
   setLastOffset(id: string, offset: number): void;
+  setLastEasyLevel(id: string, level: EasyLevel): void;
   getSettings(): Settings;
   getDraft(): EditorDraft | null;
   saveDraft(draft: DraftInput): void;
@@ -239,6 +241,13 @@ export function createStore(options: StoreOptions): Store {
       const next = normalizeOffset(offset);
       if (song.lastOffset === next) return;
       song.lastOffset = next;
+      persist();
+    },
+
+    setLastEasyLevel(id, level) {
+      const song = findSong(id);
+      if (!song || song.lastEasyLevel === level) return;
+      song.lastEasyLevel = level;
       persist();
     },
 
