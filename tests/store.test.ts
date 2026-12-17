@@ -473,3 +473,77 @@ describe('setlist', () => {
     expect(titles(store, s.id)).toEqual(['B']);
   });
 });
+
+describe('export & import', () => {
+  it('exportData: salinan seluruh data (tanpa draft)', () => {
+    const store = makeStore();
+    const song = store.createSong(input);
+    store.saveDraft({ songId: null, title: 'draft', artist: '', originalKey: 'C', content: 'x' });
+    const exported = store.exportData();
+    expect(exported).toMatchObject({ version: 1, songs: [{ id: song.id }], setlists: [] });
+    expect(exported).not.toHaveProperty('draft');
+    exported.songs.pop();
+    expect(store.listSongs()).toHaveLength(1);
+  });
+
+  it('export lalu import ke perangkat kosong → data sama', () => {
+    const a = makeStore();
+    const song = a.createSong(input);
+    const setlist = a.createSetlist({ name: 'S' });
+    a.addSetlistItem(setlist.id, song.id);
+    const file = JSON.parse(JSON.stringify(a.exportData()));
+
+    storage = new FakeStorage();
+    const b = makeStore();
+    const preview = b.previewImport(file);
+    expect(preview).toMatchObject({
+      ok: true,
+      totals: { songs: 1, setlists: 1 },
+      summary: { songs: { added: 1, updated: 0, kept: 0 }, setlists: { added: 1, updated: 0, kept: 0 } },
+    });
+    if (!preview.ok) return;
+    b.importData(preview.data);
+    expect(makeStore().getSong(song.id)?.content).toBe(input.content);
+    expect(makeStore().getSetlist(setlist.id)?.items).toHaveLength(1);
+  });
+
+  it('previewImport tidak mengubah apa pun', () => {
+    const store = makeStore();
+    const writes = storage.writes;
+    store.previewImport({ version: 1, songs: [{ id: 'x', content: 'C' }] });
+    expect(storage.writes).toBe(writes);
+    expect(store.listSongs()).toEqual([]);
+  });
+
+  it('file tidak sah / versi lebih baru / data rusak sebagian', () => {
+    const store = makeStore();
+    expect(store.previewImport('bukan objek')).toEqual({ ok: false, reason: 'invalid' });
+    expect(store.previewImport({ songs: [] })).toEqual({ ok: false, reason: 'invalid' });
+    expect(store.previewImport({ version: 99, songs: [] })).toEqual({ ok: false, reason: 'newer' });
+    const partial = store.previewImport({ version: 1, songs: [{ id: 'x', content: 'C' }, { title: 'tanpa id' }] });
+    expect(partial).toMatchObject({ ok: true, dropped: 1, totals: { songs: 1 } });
+  });
+
+  it('importData: gabung per id, yang terbaru diedit menang, pengaturan perangkat tetap', () => {
+    const store = makeStore();
+    const local = store.createSong(input); // updatedAt 1000
+    store.updateSettings({ theme: 'light' });
+    const file = {
+      version: 1,
+      songs: [
+        { ...store.getSong(local.id), content: 'versi file lebih baru', updatedAt: 5000 },
+        { id: 'baru', title: 'Baru', originalKey: 'G', content: 'G', updatedAt: 1 },
+      ],
+      setlists: [],
+      settings: { theme: 'dark', fontSize: 30 },
+    };
+    const preview = store.previewImport(file);
+    if (!preview.ok) throw new Error('harus ok');
+    const summary = store.importData(preview.data);
+    expect(summary.songs).toEqual({ added: 1, updated: 1, kept: 0 });
+    const again = makeStore();
+    expect(again.getSong(local.id)?.content).toBe('versi file lebih baru');
+    expect(again.getSong('baru')?.title).toBe('Baru');
+    expect(again.getSettings()).toMatchObject({ theme: 'light', fontSize: 18 });
+  });
+});

@@ -5,8 +5,8 @@ import { createId } from './id';
 import { normalizeOffset, parseKey } from '../core/keys';
 import type { KeyName } from '../core/keys';
 import type { EasyLevel } from '../core/simplifier';
-import { emptyData, isLocalDate, mergeSettings, normalizeDraft, normalizeStoredData } from './schema';
-import type { EditorDraft, NormalizeResult, Setlist, Settings, Song, StoredData } from './schema';
+import { emptyData, isLocalDate, mergeData, mergeSettings, normalizeDraft, normalizeStoredData } from './schema';
+import type { EditorDraft, MergeSummary, NormalizeResult, Setlist, Settings, Song, StoredData } from './schema';
 
 export const STORAGE_KEY = 'chord-transposer:v1';
 export const DRAFT_KEY = 'chord-transposer:draft';
@@ -50,6 +50,20 @@ export interface SetlistInput {
   date?: string;
 }
 
+/** Hasil membaca file import sebelum dikonfirmasi pengguna. */
+export type ImportPreview =
+  | {
+      ok: true;
+      /** Data dari file (sudah divalidasi & dirapikan), untuk diteruskan ke `importData`. */
+      data: StoredData;
+      totals: { songs: number; setlists: number };
+      /** Perkiraan hasil gabung dengan data perangkat saat ini. */
+      summary: MergeSummary;
+      /** Entri rusak di file yang dilewati. */
+      dropped: number;
+    }
+  | { ok: false; reason: 'invalid' | 'newer' };
+
 export interface StoreStatus {
   /** `false` = perubahan hanya ada di memori dan hilang saat halaman ditutup. */
   persistent: boolean;
@@ -81,6 +95,12 @@ export interface Store {
   /** Kunci & level dalam setlist disimpan ke item, bukan ke lagu. Tidak mengubah `updatedAt`. */
   setSetlistItemOffset(setlistId: string, index: number, offset: number): void;
   setSetlistItemEasyLevel(setlistId: string, index: number, level: EasyLevel): void;
+  /** Seluruh data untuk file export (lagu, setlist, pengaturan; tanpa draft). */
+  exportData(): StoredData;
+  /** Validasi isi file import & hitung ringkasannya. Tidak mengubah apa pun. */
+  previewImport(raw: unknown): ImportPreview;
+  /** Gabungkan data import per id (lihat `mergeData`); tidak pernah menghapus data yang ada. */
+  importData(incoming: StoredData): MergeSummary;
   getSettings(): Settings;
   /** Ubah sebagian pengaturan; hasil akhir (sudah dijepit/divalidasi) dikembalikan. */
   updateSettings(patch: Partial<Settings>): Settings;
@@ -361,6 +381,27 @@ export function createStore(options: StoreOptions): Store {
       if (!item || item.easyLevel === level) return;
       item.easyLevel = level;
       persist();
+    },
+
+    exportData: () => clone(data),
+
+    previewImport(raw) {
+      const result = normalizeStoredData(raw);
+      if (!result.ok) return result;
+      return {
+        ok: true,
+        data: result.data,
+        totals: { songs: result.data.songs.length, setlists: result.data.setlists.length },
+        summary: mergeData(data, result.data).summary,
+        dropped: result.dropped,
+      };
+    },
+
+    importData(incoming) {
+      const merged = mergeData(data, incoming);
+      data = merged.data;
+      persist();
+      return merged.summary;
     },
 
     getSettings: () => clone(data.settings),
