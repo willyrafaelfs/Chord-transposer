@@ -336,3 +336,140 @@ describe('pengaturan', () => {
     expect(makeStore().getSettings().defaultEasyLevel).toBe('simple');
   });
 });
+
+describe('setlist', () => {
+  function setup() {
+    const store = makeStore();
+    const a = store.createSong({ ...input, title: 'A' });
+    const b = store.createSong({ ...input, title: 'B', originalKey: 'G' });
+    const c = store.createSong({ ...input, title: 'C' });
+    return { store, a, b, c };
+  }
+  const titles = (store: Store, id: string): string[] =>
+    (store.getSetlist(id)?.items ?? []).map((item) => store.getSong(item.songId)?.title ?? '?');
+
+  it('createSetlist: nama dirapikan, tanggal YYYY-MM-DD opsional, tersimpan', () => {
+    const store = makeStore();
+    const s = store.createSetlist({ name: '  Ibadah Minggu  ', date: '2026-12-20' });
+    expect(s).toEqual({ id: 'id-1', name: 'Ibadah Minggu', date: '2026-12-20', items: [], createdAt: 1000, updatedAt: 1000 });
+    expect(makeStore().getSetlist(s.id)).toEqual(s);
+    expect(store.createSetlist({ name: 'X', date: '20-12-2026' })).not.toHaveProperty('date');
+    expect(store.createSetlist({ name: 'X', date: '2026-02-30' })).not.toHaveProperty('date');
+    expect(store.createSetlist({ name: 'X' })).not.toHaveProperty('date');
+  });
+
+  it('listSetlists: terbaru diubah di atas', () => {
+    const store = makeStore();
+    const s1 = store.createSetlist({ name: 'Satu' });
+    clock = 2000;
+    store.createSetlist({ name: 'Dua' });
+    clock = 3000;
+    store.updateSetlist(s1.id, { name: 'Satu (baru)' });
+    expect(store.listSetlists().map((s) => s.name)).toEqual(['Satu (baru)', 'Dua']);
+  });
+
+  it('updateSetlist: ganti nama & tanggal, hapus tanggal', () => {
+    const store = makeStore();
+    const s = store.createSetlist({ name: 'Satu', date: '2026-12-20' });
+    clock = 2000;
+    expect(store.updateSetlist(s.id, { name: 'Dua', date: '' })).toMatchObject({ name: 'Dua', updatedAt: 2000 });
+    expect(store.getSetlist(s.id)).not.toHaveProperty('date');
+    expect(store.updateSetlist('tidak-ada', { name: 'x' })).toBeNull();
+  });
+
+  it('deleteSetlist', () => {
+    const store = makeStore();
+    const s = store.createSetlist({ name: 'Satu' });
+    expect(store.deleteSetlist(s.id)).toBe(true);
+    expect(store.getSetlist(s.id)).toBeNull();
+    expect(store.deleteSetlist(s.id)).toBe(false);
+  });
+
+  it('addSetlistItem: kunci & level awal dari pemakaian terakhir lagu; lagu sama boleh dua kali', () => {
+    const { store, a, b } = setup();
+    store.setLastOffset(b.id, 2);
+    store.setLastEasyLevel(b.id, 'easiest');
+    const s = store.createSetlist({ name: 'S' });
+    clock = 2000;
+    expect(store.addSetlistItem(s.id, a.id)).toBe(true);
+    expect(store.addSetlistItem(s.id, b.id)).toBe(true);
+    expect(store.addSetlistItem(s.id, a.id)).toBe(true);
+    expect(store.getSetlist(s.id)).toMatchObject({
+      updatedAt: 2000,
+      items: [
+        { songId: a.id, offset: 0, easyLevel: 'simple' },
+        { songId: b.id, offset: 2, easyLevel: 'easiest' },
+        { songId: a.id, offset: 0, easyLevel: 'simple' },
+      ],
+    });
+  });
+
+  it('addSetlistItem: lagu atau setlist tidak ada → false', () => {
+    const { store, a } = setup();
+    const s = store.createSetlist({ name: 'S' });
+    expect(store.addSetlistItem(s.id, 'tidak-ada')).toBe(false);
+    expect(store.addSetlistItem('tidak-ada', a.id)).toBe(false);
+    expect(store.getSetlist(s.id)?.items).toEqual([]);
+  });
+
+  it('moveSetlistItem: naik/turun, batas diabaikan', () => {
+    const { store, a, b, c } = setup();
+    const s = store.createSetlist({ name: 'S' });
+    for (const song of [a, b, c]) store.addSetlistItem(s.id, song.id);
+    expect(store.moveSetlistItem(s.id, 2, -1)).toBe(true);
+    expect(titles(store, s.id)).toEqual(['A', 'C', 'B']);
+    expect(store.moveSetlistItem(s.id, 0, 1)).toBe(true);
+    expect(titles(store, s.id)).toEqual(['C', 'A', 'B']);
+    expect(store.moveSetlistItem(s.id, 0, -1)).toBe(false);
+    expect(store.moveSetlistItem(s.id, 2, 1)).toBe(false);
+    expect(store.moveSetlistItem(s.id, 7, -1)).toBe(false);
+    expect(titles(store, s.id)).toEqual(['C', 'A', 'B']);
+  });
+
+  it('removeSetlistItem', () => {
+    const { store, a, b } = setup();
+    const s = store.createSetlist({ name: 'S' });
+    store.addSetlistItem(s.id, a.id);
+    store.addSetlistItem(s.id, b.id);
+    expect(store.removeSetlistItem(s.id, 0)).toBe(true);
+    expect(titles(store, s.id)).toEqual(['B']);
+    expect(store.removeSetlistItem(s.id, 5)).toBe(false);
+  });
+
+  it('kunci & level item disimpan ke item, bukan ke lagu', () => {
+    const { store, a } = setup();
+    const s = store.createSetlist({ name: 'S' });
+    store.addSetlistItem(s.id, a.id);
+    store.addSetlistItem(s.id, a.id);
+    clock = 5000;
+    store.setSetlistItemOffset(s.id, 1, 14); // dinormalisasi ke 2
+    store.setSetlistItemEasyLevel(s.id, 1, 'original');
+    expect(store.getSetlist(s.id)?.items).toEqual([
+      { songId: a.id, offset: 0, easyLevel: 'simple' },
+      { songId: a.id, offset: 2, easyLevel: 'original' },
+    ]);
+    expect(store.getSong(a.id)).toMatchObject({ lastOffset: 0, lastEasyLevel: 'simple' });
+    // seperti lagu: ganti kunci/level tidak mengubah updatedAt (urutan daftar tidak lompat saat tampil)
+    expect(store.getSetlist(s.id)?.updatedAt).toBe(1000);
+    expect(makeStore().getSetlist(s.id)?.items[1]).toEqual({ songId: a.id, offset: 2, easyLevel: 'original' });
+  });
+
+  it('getSetlist mengembalikan salinan', () => {
+    const { store, a } = setup();
+    const s = store.createSetlist({ name: 'S' });
+    store.addSetlistItem(s.id, a.id);
+    const copy = store.getSetlist(s.id);
+    copy?.items.pop();
+    expect(store.getSetlist(s.id)?.items).toHaveLength(1);
+  });
+
+  it('menghapus lagu menghapus itemnya dari semua setlist', () => {
+    const { store, a, b } = setup();
+    const s = store.createSetlist({ name: 'S' });
+    store.addSetlistItem(s.id, a.id);
+    store.addSetlistItem(s.id, b.id);
+    store.addSetlistItem(s.id, a.id);
+    store.deleteSong(a.id);
+    expect(titles(store, s.id)).toEqual(['B']);
+  });
+});

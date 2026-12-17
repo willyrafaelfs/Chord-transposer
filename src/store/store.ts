@@ -5,8 +5,8 @@ import { createId } from './id';
 import { normalizeOffset, parseKey } from '../core/keys';
 import type { KeyName } from '../core/keys';
 import type { EasyLevel } from '../core/simplifier';
-import { emptyData, mergeSettings, normalizeDraft, normalizeStoredData } from './schema';
-import type { EditorDraft, NormalizeResult, Settings, Song, StoredData } from './schema';
+import { emptyData, isLocalDate, mergeSettings, normalizeDraft, normalizeStoredData } from './schema';
+import type { EditorDraft, NormalizeResult, Setlist, Settings, Song, StoredData } from './schema';
 
 export const STORAGE_KEY = 'chord-transposer:v1';
 export const DRAFT_KEY = 'chord-transposer:draft';
@@ -44,6 +44,12 @@ export type DraftInput = Omit<EditorDraft, 'savedAt'>;
  */
 export type StoreWarning = 'unavailable' | 'read-failed' | 'write-failed' | 'corrupt' | 'newer';
 
+/** Isian nama & tanggal setlist. `date` kosong/tidak sah → tanpa tanggal. */
+export interface SetlistInput {
+  name: string;
+  date?: string;
+}
+
 export interface StoreStatus {
   /** `false` = perubahan hanya ada di memori dan hilang saat halaman ditutup. */
   persistent: boolean;
@@ -61,6 +67,20 @@ export interface Store {
   markOpened(id: string): void;
   setLastOffset(id: string, offset: number): void;
   setLastEasyLevel(id: string, level: EasyLevel): void;
+  /** Setlist, terbaru diubah di atas. */
+  listSetlists(): Setlist[];
+  getSetlist(id: string): Setlist | null;
+  createSetlist(input: SetlistInput): Setlist;
+  updateSetlist(id: string, input: SetlistInput): Setlist | null;
+  deleteSetlist(id: string): boolean;
+  /** Tambah lagu di akhir setlist; kunci & level awal = pemakaian terakhir lagu itu. */
+  addSetlistItem(setlistId: string, songId: string): boolean;
+  removeSetlistItem(setlistId: string, index: number): boolean;
+  /** Geser item satu posisi (−1 naik, +1 turun). */
+  moveSetlistItem(setlistId: string, index: number, delta: -1 | 1): boolean;
+  /** Kunci & level dalam setlist disimpan ke item, bukan ke lagu. Tidak mengubah `updatedAt`. */
+  setSetlistItemOffset(setlistId: string, index: number, offset: number): void;
+  setSetlistItemEasyLevel(setlistId: string, index: number, level: EasyLevel): void;
   getSettings(): Settings;
   /** Ubah sebagian pengaturan; hasil akhir (sudah dijepit/divalidasi) dikembalikan. */
   updateSettings(patch: Partial<Settings>): Settings;
@@ -159,6 +179,20 @@ export function createStore(options: StoreOptions): Store {
 
   const findSong = (id: string): Song | undefined => data.songs.find((song) => song.id === id);
 
+  const findSetlist = (id: string): Setlist | undefined => data.setlists.find((setlist) => setlist.id === id);
+
+  const applySetlistInput = (setlist: Setlist, input: SetlistInput): void => {
+    setlist.name = input.name.trim();
+    if (isLocalDate(input.date)) setlist.date = input.date;
+    else delete setlist.date;
+  };
+
+  /** Ubah isi setlist (nama, tanggal, daftar item) → updatedAt diperbarui & disimpan. */
+  const touchSetlist = (setlist: Setlist): void => {
+    setlist.updatedAt = now();
+    persist();
+  };
+
   const applyInput = (song: Song, input: SongInput): void => {
     song.title = input.title.trim();
     song.originalKey = normalizedKey(input.originalKey);
@@ -251,6 +285,81 @@ export function createStore(options: StoreOptions): Store {
       const song = findSong(id);
       if (!song || song.lastEasyLevel === level) return;
       song.lastEasyLevel = level;
+      persist();
+    },
+
+    listSetlists() {
+      return clone([...data.setlists].sort((a, b) => b.updatedAt - a.updatedAt || a.name.localeCompare(b.name, 'id')));
+    },
+
+    getSetlist(id) {
+      const setlist = findSetlist(id);
+      return setlist ? clone(setlist) : null;
+    },
+
+    createSetlist(input) {
+      const time = now();
+      const setlist: Setlist = { id: newId(), name: '', items: [], createdAt: time, updatedAt: time };
+      applySetlistInput(setlist, input);
+      data.setlists.push(setlist);
+      persist();
+      return clone(setlist);
+    },
+
+    updateSetlist(id, input) {
+      const setlist = findSetlist(id);
+      if (!setlist) return null;
+      applySetlistInput(setlist, input);
+      touchSetlist(setlist);
+      return clone(setlist);
+    },
+
+    deleteSetlist(id) {
+      const before = data.setlists.length;
+      data.setlists = data.setlists.filter((setlist) => setlist.id !== id);
+      if (data.setlists.length === before) return false;
+      persist();
+      return true;
+    },
+
+    addSetlistItem(setlistId, songId) {
+      const setlist = findSetlist(setlistId);
+      const song = findSong(songId);
+      if (!setlist || !song) return false;
+      setlist.items.push({ songId, offset: song.lastOffset, easyLevel: song.lastEasyLevel });
+      touchSetlist(setlist);
+      return true;
+    },
+
+    removeSetlistItem(setlistId, index) {
+      const setlist = findSetlist(setlistId);
+      if (!setlist || !setlist.items[index]) return false;
+      setlist.items.splice(index, 1);
+      touchSetlist(setlist);
+      return true;
+    },
+
+    moveSetlistItem(setlistId, index, delta) {
+      const setlist = findSetlist(setlistId);
+      const target = index + delta;
+      if (!setlist || !setlist.items[index] || !setlist.items[target]) return false;
+      [setlist.items[index], setlist.items[target]] = [setlist.items[target], setlist.items[index]];
+      touchSetlist(setlist);
+      return true;
+    },
+
+    setSetlistItemOffset(setlistId, index, offset) {
+      const item = findSetlist(setlistId)?.items[index];
+      const next = normalizeOffset(offset);
+      if (!item || item.offset === next) return;
+      item.offset = next;
+      persist();
+    },
+
+    setSetlistItemEasyLevel(setlistId, index, level) {
+      const item = findSetlist(setlistId)?.items[index];
+      if (!item || item.easyLevel === level) return;
+      item.easyLevel = level;
       persist();
     },
 
