@@ -39,10 +39,10 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] Dialog konfirmasi hapus buatan sendiri
 
 ## Fase 5 — Data voicing
-- [ ] `fretboard.ts`: nada dari fret
-- [ ] `voicings.ts`: tabel `VOICINGS`, `COLOR_SUBS`, generator barre & power chord, lookup per pitch class
-- [ ] `voicings.test.ts`: validasi nada semua bentuk tabel + semua hasil generator (12 root)
-- [ ] Komponen diagram chord SVG
+- [x] `fretboard.ts`: nada dari fret
+- [x] `voicings.ts`: tabel `VOICINGS`, `COLOR_SUBS`, generator barre & power chord, lookup per pitch class
+- [x] `voicings.test.ts`: validasi nada semua bentuk tabel + semua hasil generator (12 root)
+- [x] Komponen diagram chord SVG
 
 ## Fase 6 — Mode Mudah
 - [ ] `simplifier.ts`: tangga step 0–5, aturan pengaman, pemilihan kandidat, cache
