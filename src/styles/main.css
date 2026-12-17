@@ -1,0 +1,35 @@
+/* Gaya global. Palet warna dari docs/05-UI-UX.md. */
+:root {
+  --bg: #0f1115;
+  --surface: #1a1d24;
+  --text: #f2f2f2;
+  --muted: #8b93a3;
+  --chord: #ffb43a;
+  --accent: #4fc3f7;
+  --danger: #ff6b6b;
+}
+
+[data-theme='light'] {
+  --bg: #ffffff;
+  --surface: #f1f3f6;
+  --text: #111;
+  --muted: #5b6270;
+  --chord: #c2410c;
+  --accent: #0369a1;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* TODO (Fase 3): layout layar, kontrol bawah, gaya chord & lirik. */
