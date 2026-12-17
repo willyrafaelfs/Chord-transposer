@@ -1,0 +1,48 @@
+// Geser kiri/kanan untuk pindah lagu di mode panggung setlist (docs/05-UI-UX.md §4).
+
+export const SWIPE_MIN_PX = 80;
+
+export type SwipeDirection = 'next' | 'prev';
+
+export interface ScrollEdges {
+  /** Area lagu sudah di paling kiri (tidak bisa digeser ke kanan lagi). */
+  atLeftEdge: boolean;
+  /** Area lagu sudah di paling kanan. */
+  atRightEdge: boolean;
+}
+
+/**
+ * Arah swipe dari pergeseran jari. Geser ke kiri → lagu berikutnya, ke kanan → sebelumnya.
+ * Bukan swipe kalau gerakan lebih banyak vertikal (scroll), ≤ 80px, atau baris panjang
+ * masih bisa digeser horizontal ke arah itu.
+ */
+export function swipeDirection(dx: number, dy: number, edges: ScrollEdges): SwipeDirection | null {
+  if (Math.abs(dx) <= SWIPE_MIN_PX || Math.abs(dx) < 2 * Math.abs(dy)) return null;
+  if (dx < 0) return edges.atRightEdge ? 'next' : null;
+  return edges.atLeftEdge ? 'prev' : null;
+}
+
+/** Pasang deteksi swipe (sentuhan saja) pada area lagu. Mengembalikan fungsi pelepas. */
+export function onSwipe(element: HTMLElement, handler: (direction: SwipeDirection) => void): () => void {
+  let start: { x: number; y: number } | null = null;
+  const onStart = (event: TouchEvent): void => {
+    const touch = event.touches[0];
+    start = event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+  const onEnd = (event: TouchEvent): void => {
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+    const direction = swipeDirection(touch.clientX - start.x, touch.clientY - start.y, {
+      atLeftEdge: element.scrollLeft <= 1,
+      atRightEdge: element.scrollLeft + element.clientWidth >= element.scrollWidth - 1,
+    });
+    start = null;
+    if (direction) handler(direction);
+  };
+  element.addEventListener('touchstart', onStart, { passive: true });
+  element.addEventListener('touchend', onEnd, { passive: true });
+  return () => {
+    element.removeEventListener('touchstart', onStart);
+    element.removeEventListener('touchend', onEnd);
+  };
+}
