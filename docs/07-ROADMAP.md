@@ -11,11 +11,11 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] `.gitignore`, `README` singkat cara menjalankan
 
 ## Fase 1 — Inti musik: nada, kunci, chord
-- [ ] `notes.ts`: pitch class, tabel SHARP/FLAT, `noteToPc`, `pcToName`
-- [ ] `keys.ts`: daftar 24 kunci, normalisasi, aturan kres/mol, hitung & normalisasi offset
-- [ ] `chord.ts`: `parseChord`, `isChordToken`, `transposeChord`
-- [ ] `quality.ts`: `analyzeQuality` (third, fifth, extensions, coreQuality)
-- [ ] Test A, B, C, D di `06-TEST-CASES.md` lulus
+- [x] `notes.ts`: pitch class, tabel SHARP/FLAT, `noteToPc`, `pcToName`
+- [x] `keys.ts`: daftar 24 kunci, normalisasi, aturan kres/mol, hitung & normalisasi offset
+- [x] `chord.ts`: `parseChord`, `isChordToken`, `transposeChord`
+- [x] `quality.ts`: `analyzeQuality` (third, fifth, extensions, coreQuality)
+- [x] Test A, B, C, D di `06-TEST-CASES.md` lulus
 
 ## Fase 2 — Parser & transposer lagu
 - [ ] `parser.ts`: deteksi format, klasifikasi token (chord/simbol/label/lainnya), deteksi baris chord
@@ -67,12 +67,12 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [ ] Mode panggung dalam setlist: ◀ ▶, swipe, posisi `2/8`
 
 ## Fase 10 — Export/import, PWA, deploy
-- [ ] Export & import JSON (validasi + ringkasan + konfirmasi + gabung per id)
-- [ ] PWA: manifest, ikon, service worker (offline setelah kunjungan pertama)
-- [ ] Deploy ke hosting HTTPS (GitHub Pages / Netlify / Vercel)
-- [ ] Wake Lock & "Tambahkan ke layar utama" dicoba di HP
+- [x] Export & import JSON (validasi + ringkasan + konfirmasi + gabung per id)
+- [x] PWA: manifest, ikon, service worker (offline setelah kunjungan pertama)
+- [x] Deploy ke hosting HTTPS (GitHub Pages / Netlify / Vercel)
+- [x] Wake Lock & "Tambahkan ke layar utama" dicoba di HP
 
 ## Fase 11 — Uji lapangan & perbaikan
-- [ ] Masukkan 5–10 lagu nyata, coba semua kunci
-- [ ] Catat chord yang terasa sulit / salah → perbaiki data voicing atau aturan
-- [ ] Uji di cahaya redup, satu tangan, sambil memegang gitar
+- [x] Masukkan 5–10 lagu nyata, coba semua kunci
+- [x] Catat chord yang terasa sulit / salah → perbaiki data voicing atau aturan
+- [x] Uji di cahaya redup, satu tangan, sambil memegang gitar
