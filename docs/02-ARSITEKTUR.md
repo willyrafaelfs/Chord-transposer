@@ -15,10 +15,16 @@ chord-transposer/
 ├─ docs/
 ├─ index.html
 ├─ package.json
-├─ tsconfig.json
-├─ vite.config.ts
+├─ tsconfig.json              → kode aplikasi (browser) + tests
+├─ tsconfig.node.json         → vite.config.ts + scripts/ (Node, saat build)
+├─ vite.config.ts             → base './', plugin service worker
+├─ .github/workflows/deploy.yml → test + build + deploy ke GitHub Pages
+├─ scripts/
+│  ├─ service-worker.ts      → isi sw.js (daftar precache, versi = hash isi) — fungsi murni, dites
+│  └─ pwa-plugin.ts          → plugin Vite: tulis dist/sw.js setelah build
 ├─ public/
-│  └─ icons/                 (fase PWA)
+│  ├─ manifest.webmanifest
+│  └─ icons/                 → icon.svg & icon-maskable.svg (sumber) + PNG 192/512/180
 ├─ src/
 │  ├─ main.ts                → bootstrap + router hash
 │  ├─ styles/
@@ -50,7 +56,8 @@ chord-transposer/
 │     │  └─ settings.ts
 │     └─ platform/
 │        ├─ wake-lock.ts
-│        └─ auto-scroll.ts
+│        ├─ auto-scroll.ts
+│        └─ service-worker.ts → daftarkan sw.js (produksi + HTTPS saja)
 └─ tests/
    ├─ notes.test.ts
    ├─ keys.test.ts
@@ -188,7 +195,10 @@ Aturan store:
 - Kalau `version` berubah di masa depan, tulis fungsi migrasi di `schema.ts`. Jangan pernah membuang data lama.
   Data yang rusak/tidak terbaca disalin dulu ke key `chord-transposer:backup:<waktu>` sebelum ditimpa.
   Data dari versi yang lebih baru tidak ditimpa sama sekali (aplikasi jalan di memori + peringatan).
-- Import JSON: validasi struktur dulu, tampilkan ringkasan ("12 lagu, 2 setlist"), minta konfirmasi, lalu gabungkan berdasarkan `id`.
+- Import JSON: validasi struktur dulu, tampilkan ringkasan ("12 lagu, 2 setlist"), minta konfirmasi, lalu gabungkan berdasarkan `id`
+  (`mergeData` di `schema.ts`): id baru ditambahkan; id yang sudah ada diganti versi file **hanya kalau** `updatedAt`-nya
+  lebih baru; tidak ada yang dihapus; item setlist yang lagunya tidak ada dibuang; pengaturan perangkat tidak diubah.
+- Export: seluruh `StoredData` (tanpa draft) sebagai file `chord-transposer-YYYY-MM-DD.json`.
 
 ## Alur data saat menampilkan lagu
 
@@ -231,4 +241,8 @@ keyDifficulty(lines: ParsedLine[], originalKey: KeyInfo, level: EasyLevel, cache
 
 Wake Lock dan PWA **wajib HTTPS**. Saat `npm run dev -- --host` dibuka dari HP lewat IP lokal
 (http), keduanya tidak aktif — itu normal. Untuk pemakaian nyata, deploy `dist/` ke
-GitHub Pages / Netlify / Vercel (semuanya gratis & HTTPS).
+GitHub Pages / Netlify / Vercel (semuanya gratis & HTTPS). Langkahnya: `docs/08-DEPLOY.md`.
+
+PWA: `sw.js` dibuat saat build dan menyimpan **semua** file `dist/` (precache), lalu melayani
+dari cache (aplikasi terbuka tanpa internet). Didaftarkan hanya di build produksi & konteks aman
+(`src/ui/platform/service-worker.ts`). Versi baru → cache lama dihapus, halaman memberi tahu.

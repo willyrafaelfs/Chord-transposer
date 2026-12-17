@@ -145,7 +145,8 @@
 
 - Ukuran font default, Pas layar (on/off), Tampilkan chord asli (on/off),
   Level Mode Mudah default, Kecepatan auto-scroll default, Tema gelap/terang.
-- Export data (unduh file JSON) & Import data (pilih file JSON).
+- Export data (unduh file JSON) & Import data (pilih file JSON). Sebelum import tampil ringkasan
+  (isi file, berapa ditambahkan / diperbarui / dilewati, "Tidak ada data yang dihapus.") + konfirmasi.
 - Versi aplikasi.
 
 ## Diagram chord (komponen SVG)
