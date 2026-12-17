@@ -141,11 +141,26 @@ Dari teks kualitas, tentukan:
 
 | Info | Aturan (dicek berurutan) |
 |---|---|
-| **third** | `sus2` → sus2 · `sus4`/`sus` → sus4 · kualitas persis `5` → none · `dim`, `°`, `m7b5`, `ø` → minor · diawali `m` tapi bukan `maj` → minor · selain itu → major |
+| **third** | `sus2` → sus2 · `sus4`/`sus` → sus4 · kualitas persis `5` → none · `dim`, `°`, `m7b5`, `ø` → minor · diawali `m` tapi bukan `maj` → minor · diawali `-` → minor · selain itu → major |
 | **fifth** | `dim`, `°`, `b5`, `m7b5`, `ø` → dim · `aug`, `+`, `#5` → aug · selain itu → perfect |
 | **coreQuality** | major+perfect → `""` · minor+perfect → `m` · minor+dim → `dim` · major+aug → `aug` · sus2 → `sus2` · sus4 → `sus4` · none → `5` · kombinasi lain (mis. `7b5`) → kualitas asli apa adanya (tidak disederhanakan) |
 
+Aturan dicek sebagai "mengandung" kecuali tertulis "persis" atau "diawali" (jadi `7sus4` → sus4, `7b5` → fifth dim).
+
 Catatan: `M` huruf besar berarti mayor (`CM7` = `Cmaj7`); hanya `m` kecil (atau `min`) yang berarti minor.
+`-` di **awal** kualitas juga berarti minor (`C-` = `Cm`, `C-7` = `Cm7`); `-` di tempat lain (mis. `7-9`)
+tidak mengubah third.
+
+**extensions** (daftar teks, urut dari kiri, ditulis apa adanya):
+1. Kalau kualitas persis `5` → `[]`.
+2. Buang bagian yang sudah diwakili third/fifth: `min`, `m` (bukan `maj`), atau `-` di **awal**;
+   lalu di mana saja: `sus2`, `sus4`, `sus`, `dim`, `aug`, `°`, `ø`, `+`, `no<angka>`, `omit<angka>`;
+   juga tanda `(`, `)`, `,`.
+3. Ambil token dari sisa teks dengan regex `/maj\d+|M\d+|[Δ^]\d*|add\d+|[#b]\d+|\d+/g`.
+   Sisa karakter yang tidak cocok diabaikan.
+
+Contoh extensions: `m7` → `[7]` · `maj7` → `[maj7]` · `m7b5` → `[7, b5]` · `7(#9)` → `[7, #9]` ·
+`add9` → `[add9]` · `6` → `[6]` · `7sus4` → `[7]` · `sus4` → `[]` · `5` → `[]` · `dim7` → `[7]`.
 
 Contoh: `m7` → minor/perfect/core `m` · `maj7` → major/perfect/core `""` · `m7b5` → minor/dim/core `dim` ·
 `7(#9)` → major/perfect/core `""` · `add9` → major/perfect/core `""` · `sus4` → core `sus4`.
