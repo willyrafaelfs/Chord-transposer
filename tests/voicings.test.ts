@@ -4,7 +4,15 @@ import { formatFrets, lowestPitchClass, soundedPitchClasses } from '../src/core/
 import type { Fret } from '../src/core/fretboard';
 import { toPitchClass } from '../src/core/notes';
 import type { PitchClass } from '../src/core/notes';
-import { VOICINGS, lookupQuality, voicingsFor, voicingsForChord } from '../src/core/voicings';
+import {
+  BARRE_QUALITIES,
+  VOICINGS,
+  generateBarre,
+  lookupQuality,
+  powerChord,
+  voicingsFor,
+  voicingsForChord,
+} from '../src/core/voicings';
 
 // ---------- Validasi nada (docs/04-DATA-VOICING.md, "Test validasi nada") ----------
 
@@ -232,5 +240,113 @@ describe('voicingsFor — per pitch class, bukan ejaan', () => {
     const [first] = voicingsFor(0, '');
     first.frets[1] = 9;
     expect(shapes(voicingsFor(0, ''))).toEqual(['x32010']);
+  });
+});
+
+// ---------- Generator (bagian "Generator otomatis") ----------
+
+const ROOTS = Array.from({ length: 12 }, (_, pc) => toPitchClass(pc));
+
+describe('generateBarre', () => {
+  it('mendukung kualitas di tabel generator saja', () => {
+    expect(BARRE_QUALITIES).toEqual(['', 'm', '7', 'm7', 'maj7']);
+    for (const quality of ['sus4', 'sus2', 'dim', 'add9', 'm7b5', 'aug', '9', '5']) {
+      expect(generateBarre(0, quality)).toBeNull();
+    }
+  });
+
+  it.each(['', 'm', '7', 'm7', 'maj7'])('validasi nada 12 root — kualitas "%s"', (quality) => {
+    for (const root of ROOTS) {
+      const voicing = generateBarre(root, quality);
+      if (!voicing) continue;
+      expect(validate(root, quality, undefined, voicing.frets), `root ${root}: ${formatFrets(voicing.frets)}`).toEqual([]);
+      expect(voicing.level).toBe(3);
+      expect(voicing.kind).toBe('full');
+    }
+  });
+
+  it('semua 12 root punya hasil, kecuali maj7 di A (bentuk A n=0 dilewati, bentuk E tidak ada)', () => {
+    for (const quality of BARRE_QUALITIES) {
+      const missing = ROOTS.filter((root) => generateBarre(root, quality) === null);
+      expect(missing, quality).toEqual(quality === 'maj7' ? [9] : []);
+    }
+  });
+
+  it('memilih fret barre terendah (1–11)', () => {
+    for (const quality of BARRE_QUALITIES) {
+      for (const root of ROOTS) {
+        const voicing = generateBarre(root, quality);
+        if (!voicing) continue;
+        const barre = Math.min(...voicing.frets.filter((f): f is number => f !== null));
+        const nE = toPitchClass(root - 4);
+        const nA = toPitchClass(root - 9);
+        const options = (quality === 'maj7' ? [nA] : [nE, nA]).filter((n) => n >= 1);
+        expect(barre, `root ${root} "${quality}"`).toBe(Math.min(...options));
+      }
+    }
+  });
+
+  it.each([
+    [5, '', '133211'], // contoh dokumen: F = bentuk E n=1
+    [10, '', 'x13331'], // contoh dokumen: Bb = bentuk A n=1
+    [4, '', 'x79997'], // E: bentuk E n=0 dilewati → bentuk A n=7
+    [9, '', '577655'], // A: bentuk A n=0 dilewati → bentuk E n=5
+    [7, '', '355433'],
+    [0, '', 'x35553'],
+    [10, 'm7', 'x13121'],
+    [3, 'maj7', 'x68786'],
+    [8, '7', '464544'],
+    [1, 'm', 'x46654'],
+  ] as const)('root %i "%s" → %s', (root, quality, shape) => {
+    const voicing = generateBarre(root, quality);
+    expect(voicing && formatFrets(voicing.frets)).toBe(shape);
+  });
+});
+
+describe('powerChord', () => {
+  it('validasi nada 12 root, level 1, kind full', () => {
+    for (const root of ROOTS) {
+      const voicing = powerChord(root);
+      expect(validate(root, '5', undefined, voicing.frets), `root ${root}`).toEqual([]);
+      expect(voicing).toMatchObject({ level: 1, kind: 'full' });
+    }
+  });
+
+  it.each([
+    [10, 'x133xx'], // Bb5 (contoh dokumen)
+    [6, '244xxx'], // F#5 (contoh dokumen)
+    [4, '022xxx'], // E5 (contoh dokumen)
+    [9, 'x022xx'],
+    [0, 'x355xx'],
+    [7, '355xxx'],
+  ] as const)('root %i → %s (fret lebih rendah)', (root, shape) => {
+    expect(formatFrets(powerChord(root).frets)).toBe(shape);
+  });
+});
+
+describe('voicingsFor + generator', () => {
+  it('tabel tanpa bentuk full → hasil generator ditambahkan di belakang', () => {
+    expect(voicingsForChord('Db')).toEqual([
+      { frets: [null, null, 3, 1, 2, 1], level: 2, kind: 'mini' },
+      { frets: [null, 4, 6, 6, 6, 4], level: 3, kind: 'full' },
+    ]);
+    expect(shapes(voicingsForChord('Bbm7'))).toEqual(['x13121']);
+    expect(shapes(voicingsForChord('G#7'))).toEqual(['464544']);
+    expect(shapes(voicingsForChord('EbM7'))).toEqual(['x68786']);
+  });
+
+  it('tabel sudah punya bentuk full → generator tidak dipakai', () => {
+    expect(shapes(voicingsForChord('F'))).toEqual(['133211', 'xx3211']);
+    expect(shapes(voicingsForChord('Bm'))).toEqual(['x24432', 'xx4432']);
+  });
+
+  it('kualitas 5 memakai power chord', () => {
+    expect(shapes(voicingsForChord('Bb5'))).toEqual(['x133xx']);
+    expect(shapes(voicingsForChord('D5'))).toEqual(['x577xx']);
+  });
+
+  it('slash chord tidak pernah dibuat generator', () => {
+    expect(voicingsForChord('Bb/D')).toEqual([]);
+    expect(voicingsForChord('C5/G')).toEqual([]);
   });
 });
