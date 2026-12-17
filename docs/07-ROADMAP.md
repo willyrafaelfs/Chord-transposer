@@ -4,11 +4,11 @@ Kerjakan **berurutan**, satu fase per sesi Claude Code. Fase dianggap selesai ji
 checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 
 ## Fase 0 — Setup project
-- [ ] Vite + TypeScript (vanilla), `strict: true`
-- [ ] Vitest terpasang, `npm test` jalan
-- [ ] Struktur folder sesuai `02-ARSITEKTUR.md` (file kosong/placeholder boleh)
-- [ ] `index.html` dengan meta viewport, `lang="id"`, judul "Chord Transposer"
-- [ ] `.gitignore`, `README` singkat cara menjalankan
+- [x] Vite + TypeScript (vanilla), `strict: true`
+- [x] Vitest terpasang, `npm test` jalan
+- [x] Struktur folder sesuai `02-ARSITEKTUR.md` (file kosong/placeholder boleh)
+- [x] `index.html` dengan meta viewport, `lang="id"`, judul "Chord Transposer"
+- [x] `.gitignore`, `README` singkat cara menjalankan
 
 ## Fase 1 — Inti musik: nada, kunci, chord
 - [ ] `notes.ts`: pitch class, tabel SHARP/FLAT, `noteToPc`, `pcToName`
