@@ -32,11 +32,11 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [ ] Dicoba di HP lewat `npm run dev -- --host`
 
 ## Fase 4 — Penyimpanan & perpustakaan
-- [ ] `store.ts`: load/save dengan `try/catch`, skema berversi
-- [ ] CRUD lagu, pencarian, urut terakhir dibuka
-- [ ] Simpan `lastOffset` per lagu
-- [ ] Draft editor otomatis
-- [ ] Dialog konfirmasi hapus buatan sendiri
+- [x] `store.ts`: load/save dengan `try/catch`, skema berversi
+- [x] CRUD lagu, pencarian, urut terakhir dibuka
+- [x] Simpan `lastOffset` per lagu
+- [x] Draft editor otomatis
+- [x] Dialog konfirmasi hapus buatan sendiri
 
 ## Fase 5 — Data voicing
 - [ ] `fretboard.ts`: nada dari fret
