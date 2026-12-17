@@ -257,22 +257,31 @@ textarea {
   font-weight: 700;
 }
 
-/* Chord yang bisa diketuk: area ketuk diperlebar dengan padding, lalu dinetralkan dengan margin
-   negatif yang sama, sehingga lebar & tinggi baris (dan posisi kolom) tidak berubah. */
+/* Chord yang bisa diketuk: tampil persis seperti teks biasa (lebar & tinggi baris tidak berubah,
+   kolom tetap pas). Area ketuk minimal 48×48px dibuat dengan ::before yang tidak ikut tata letak. */
 button.song-chord {
-  display: inline-block;
-  margin: -10px -3px;
-  padding: 10px 3px;
+  display: inline;
+  margin: 0;
+  padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 4px;
   background: transparent;
   font: inherit;
   font-weight: 700;
   line-height: inherit;
   white-space: pre;
-  vertical-align: baseline;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+button.song-chord::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100% + 8px, var(--touch));
+  height: var(--touch);
+  transform: translate(-50%, -50%);
 }
 
 button.song-chord:active {
@@ -290,11 +299,6 @@ button.song-chord:active {
   font-weight: 600;
   white-space: nowrap;
   pointer-events: none;
-}
-
-button.song-chord .song-chord-original {
-  top: calc(10px - 0.45em);
-  margin-left: -2px;
 }
 
 .song-empty {
