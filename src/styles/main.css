@@ -424,6 +424,31 @@ button.song-chord .song-chord-original {
   color: var(--danger);
 }
 
+/* Bottom sheet diagram chord */
+.chord-cards {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 4px 0 8px;
+}
+
+.chord-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.chord-card-label {
+  max-width: 140px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- Toast ---------- */
 
 .toast {
