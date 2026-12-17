@@ -51,8 +51,8 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] Simpan `lastEasyLevel` per lagu
 
 ## Fase 7 — Lencana kesulitan kunci
-- [ ] `key-difficulty.ts` + test H lulus
-- [ ] Lencana tampil di dropdown kunci, dihitung ulang hanya saat lagu/level berubah
+- [x] `key-difficulty.ts` + test H lulus
+- [x] Lencana tampil di dropdown kunci, dihitung ulang hanya saat lagu/level berubah
 
 ## Fase 8 — Mode panggung
 - [ ] Ketuk untuk sembunyikan/tampilkan kontrol
