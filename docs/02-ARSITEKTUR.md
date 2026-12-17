@@ -142,7 +142,8 @@ interface Song {
   lastOffset: number;            // -11..11, kunci terakhir dipakai
   lastEasyLevel: EasyLevel;
   createdAt: number;             // Date.now()
-  updatedAt: number;
+  updatedAt: number;             // terakhir isi lagu diubah (bukan saat ganti kunci)
+  lastOpenedAt: number;          // terakhir dibuka; urutan perpustakaan (terbaru di atas)
 }
 
 interface Setlist {
@@ -164,9 +165,24 @@ interface Settings {
 }
 ```
 
+Draft editor disimpan di key terpisah `chord-transposer:draft` (tidak ikut export/import):
+
+```ts
+interface EditorDraft {
+  songId: string | null;         // null = lagu baru
+  title: string;
+  artist: string;
+  originalKey: KeyName;
+  content: string;
+  savedAt: number;
+}
+```
+
 Aturan store:
 - Semua akses `localStorage` dibungkus `try/catch`. Kalau gagal, aplikasi tetap jalan (data di memori) dan tampilkan peringatan.
 - Kalau `version` berubah di masa depan, tulis fungsi migrasi di `schema.ts`. Jangan pernah membuang data lama.
+  Data yang rusak/tidak terbaca disalin dulu ke key `chord-transposer:backup:<waktu>` sebelum ditimpa.
+  Data dari versi yang lebih baru tidak ditimpa sama sekali (aplikasi jalan di memori + peringatan).
 - Import JSON: validasi struktur dulu, tampilkan ringkasan ("12 lagu, 2 setlist"), minta konfirmasi, lalu gabungkan berdasarkan `id`.
 
 ## Alur data saat menampilkan lagu
