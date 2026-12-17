@@ -1,0 +1,100 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`docs/contoh-lagu.txt > kunci asli C (offset 0) 1`] = `
+"L | Judul: Lagu Contoh
+L | Kunci asli: C
+L | (Lirik karangan sendiri, hanya untuk uji aplikasi)
+  |
+C | Intro: C  G/B  Am  F   x2
+  |
+L | Verse 1:
+C | C              G/B
+L | Pagi ini kubuka jendela
+C | Am             Em
+L | Angin datang membawa lagu
+C | F              C/E
+L | Langkah kecil di jalan basah
+C | Dm7            G    Gsus4  G
+L | Menuju rumah yang kutunggu
+  |
+L | Reff:
+C | F         G          Em       Am
+L | Bernyanyilah, hati yang bersyukur
+C | Dm7           G/B        C
+L | Hari ini tak akan sia-sia
+C | F         G          Em       A7
+L | Bernyanyilah, walau langit mendung
+C | Dm7     G        C    Csus4  C
+L | Ada terang di ujung sana
+  |
+C | Interlude: | F . . . | G . . . | Em . . . | Am . . . |
+  |
+C | Outro: F  G  C   N.C.
+  |"
+`;
+
+exports[`docs/contoh-lagu.txt > naik ke D (+2, kres) 1`] = `
+"L | Judul: Lagu Contoh
+L | Kunci asli: C
+L | (Lirik karangan sendiri, hanya untuk uji aplikasi)
+  |
+C | Intro: D  A/C# Bm  G   x2
+  |
+L | Verse 1:
+C | D              A/C#
+L | Pagi ini kubuka jendela
+C | Bm             F#m
+L | Angin datang membawa lagu
+C | G              D/F#
+L | Langkah kecil di jalan basah
+C | Em7            A    Asus4  A
+L | Menuju rumah yang kutunggu
+  |
+L | Reff:
+C | G         A          F#m      Bm
+L | Bernyanyilah, hati yang bersyukur
+C | Em7           A/C#       D
+L | Hari ini tak akan sia-sia
+C | G         A          F#m      B7
+L | Bernyanyilah, walau langit mendung
+C | Em7     A        D    Dsus4  D
+L | Ada terang di ujung sana
+  |
+C | Interlude: | G . . . | A . . . | F#m . . . | Bm . . . |
+  |
+C | Outro: G  A  D   N.C.
+  |"
+`;
+
+exports[`docs/contoh-lagu.txt > naik ke Eb (+3, mol) 1`] = `
+"L | Judul: Lagu Contoh
+L | Kunci asli: C
+L | (Lirik karangan sendiri, hanya untuk uji aplikasi)
+  |
+C | Intro: Eb Bb/D Cm  Ab  x2
+  |
+L | Verse 1:
+C | Eb             Bb/D
+L | Pagi ini kubuka jendela
+C | Cm             Gm
+L | Angin datang membawa lagu
+C | Ab             Eb/G
+L | Langkah kecil di jalan basah
+C | Fm7            Bb   Bbsus4 Bb
+L | Menuju rumah yang kutunggu
+  |
+L | Reff:
+C | Ab        Bb         Gm       Cm
+L | Bernyanyilah, hati yang bersyukur
+C | Fm7           Bb/D       Eb
+L | Hari ini tak akan sia-sia
+C | Ab        Bb         Gm       C7
+L | Bernyanyilah, walau langit mendung
+C | Fm7     Bb       Eb   Ebsus4 Eb
+L | Ada terang di ujung sana
+  |
+C | Interlude: | Ab . . . | Bb . . . | Gm . . . | Cm . . . |
+  |
+C | Outro: Ab Bb Eb  N.C.
+  |"
+`;
