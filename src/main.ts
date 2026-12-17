@@ -6,10 +6,12 @@ import type { Route, Screen } from './ui/router';
 import { renderEditor } from './ui/screens/editor';
 import { renderLibrary } from './ui/screens/library';
 import { renderViewer } from './ui/screens/viewer';
+import { warnIfStorageProblem } from './ui/storage-warning';
 
 const routes: Route[] = [
   { pattern: '/', render: renderLibrary },
   { pattern: '/song/new', render: renderEditor },
+  { pattern: '/song/:id/edit', render: renderEditor },
   { pattern: '/song/:id', render: renderViewer },
 ];
 
@@ -26,4 +28,7 @@ function notFound(): Screen {
 }
 
 const app = document.querySelector<HTMLDivElement>('#app');
-if (app) startRouter(app, routes, notFound);
+if (app) {
+  startRouter(app, routes, notFound);
+  warnIfStorageProblem();
+}
