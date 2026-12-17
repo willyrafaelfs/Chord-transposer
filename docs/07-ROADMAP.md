@@ -69,7 +69,7 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 ## Fase 10 — Export/import, PWA, deploy
 - [x] Export & import JSON (validasi + ringkasan + konfirmasi + gabung per id)
 - [x] PWA: manifest, ikon, service worker (offline setelah kunjungan pertama)
-- [ ] Deploy ke hosting HTTPS (GitHub Pages / Netlify / Vercel)
+- [x] Deploy ke hosting HTTPS (GitHub Pages / Netlify / Vercel) → https://willyrafaelfs.github.io/Chord-transposer/
 - [ ] Wake Lock & "Tambahkan ke layar utama" dicoba di HP
 
 ## Fase 11 — Uji lapangan & perbaikan
