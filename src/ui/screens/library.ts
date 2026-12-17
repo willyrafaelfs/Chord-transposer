@@ -3,14 +3,13 @@ import type { Song } from '../../store/schema';
 import { getStore } from '../../store/store';
 import { actionSheet, confirmDialog } from '../components/dialog';
 import { h } from '../components/dom';
+import { addLongPress } from '../components/long-press';
 import { showToast } from '../components/toast';
 import { navigate } from '../router';
 import type { Screen } from '../router';
 import { SAMPLE_SONG } from '../sample-song';
 import { SAVE_FAILED_MESSAGE, songTitle } from '../text';
 
-const LONG_PRESS_MS = 500;
-const LONG_PRESS_MOVE_PX = 10;
 
 async function deleteSong(song: Song, onDeleted: () => void): Promise<void> {
   const ok = await confirmDialog({
@@ -30,48 +29,6 @@ function openSongMenu(song: Song, onDeleted: () => void): void {
     { label: 'Edit', onSelect: () => navigate(`/song/${encodeURIComponent(song.id)}/edit`) },
     { label: 'Hapus', danger: true, onSelect: () => void deleteSong(song, onDeleted) },
   ]);
-}
-
-/** Tahan lama di baris → menu. Klik biasa setelah tahan lama diabaikan. */
-function addLongPress(target: HTMLElement, onLongPress: () => void): { consumedClick: () => boolean } {
-  let timer: number | undefined;
-  let fired = false;
-  let start = { x: 0, y: 0 };
-
-  const cancel = (): void => window.clearTimeout(timer);
-  target.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' && event.button !== 0) return;
-    fired = false;
-    start = { x: event.clientX, y: event.clientY };
-    timer = window.setTimeout(() => {
-      fired = true;
-      if ('vibrate' in navigator) navigator.vibrate(15);
-      onLongPress();
-    }, LONG_PRESS_MS);
-  });
-  target.addEventListener('pointermove', (event) => {
-    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > LONG_PRESS_MOVE_PX) cancel();
-  });
-  for (const type of ['pointerup', 'pointercancel', 'pointerleave'] as const) {
-    target.addEventListener(type, cancel);
-  }
-  // Menu bawaan browser saat tahan lama / klik kanan diganti menu sendiri.
-  target.addEventListener('contextmenu', (event) => {
-    event.preventDefault();
-    if (!fired) {
-      cancel();
-      fired = true;
-      onLongPress();
-    }
-  });
-
-  return {
-    consumedClick: () => {
-      const wasLongPress = fired;
-      fired = false;
-      return wasLongPress;
-    },
-  };
 }
 
 function songRow(song: Song, onDeleted: () => void): HTMLElement {
