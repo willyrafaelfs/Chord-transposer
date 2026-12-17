@@ -10,6 +10,8 @@ export interface ChordToken {
   col: number;
   text: string;
   chord: Chord | null;
+  /** Diisi Mode Mudah kalau chord diganti: chord hasil transpose sebelum diganti (tanpa kurung). */
+  original?: string;
 }
 
 export type ParsedLine =

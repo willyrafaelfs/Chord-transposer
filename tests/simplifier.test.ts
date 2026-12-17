@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { formatFrets } from '../src/core/fretboard';
-import { isSafeSubstitute, playedLevel, simplifyChord } from '../src/core/simplifier';
+import { parseSong } from '../src/core/parser';
+import type { ParsedLine } from '../src/core/parser';
+import { isSafeSubstitute, playedLevel, simplifyChord, simplifySong } from '../src/core/simplifier';
+import type { PlayedChord } from '../src/core/simplifier';
+import { chordLineToString } from '../src/core/transposer';
 import type { EasyLevel } from '../src/core/simplifier';
 
 describe('aturan pengaman — kasus G (06-TEST-CASES.md)', () => {
@@ -147,5 +151,66 @@ describe('simplifyChord — kasus lain', () => {
     expect(playedLevel(simplifyChord('Bm', 'original'))).toBe(3);
     expect(playedLevel(simplifyChord('Bm', 'simple'))).toBe(2);
     expect(playedLevel(simplifyChord('Bm', 'easiest'))).toBe(1);
+  });
+});
+
+function lineTexts(lines: readonly ParsedLine[]): string[] {
+  return lines.map((l) => (l.kind === 'chords' ? chordLineToString(l.tokens) : l.kind === 'lyric' ? l.text : ''));
+}
+
+describe('simplifySong', () => {
+  it('chord diganti, kolom dirapikan lagi (§6), lirik tidak berubah', () => {
+    const { lines } = simplifySong(parseSong('A/C#   Bm\nKasih setia').lines, 'simple');
+    expect(lineTexts(lines)).toEqual(['A      Bm', 'Kasih setia']);
+  });
+
+  it('pengganti yang lebih panjang mendorong token berikutnya', () => {
+    expect(lineTexts(simplifySong(parseSong('Bm C').lines, 'easiest').lines)).toEqual(['Bm7 C']);
+  });
+
+  it('kurung, label, dan simbol dipertahankan', () => {
+    const { lines } = simplifySong(parseSong('Intro: (Bb  F)  x2').lines, 'easiest');
+    expect(lineTexts(lines)).toEqual(['Intro: (Bb5 Fmaj7) x2']);
+  });
+
+  it('token yang berubah menyimpan chord aslinya di field original', () => {
+    const [line] = simplifySong(parseSong('A/C#  G  (Bm)').lines, 'simple').lines;
+    expect(line.kind === 'chords' && line.tokens.map((t) => [t.text, t.original])).toEqual([
+      ['A', 'A/C#'],
+      ['G', undefined],
+      ['(Bm)', undefined],
+    ]);
+    expect(line.kind === 'chords' && line.tokens[0].chord).toEqual({ root: 9, rootText: 'A', quality: '' });
+  });
+
+  it('level original tidak mengubah teks apa pun', () => {
+    const text = 'Intro: C  G/B  Am  F   x2\nC              G/B\nPagi ini kubuka jendela';
+    const { lines } = simplifySong(parseSong(text).lines, 'original');
+    expect(lineTexts(lines)).toEqual(text.split('\n'));
+    expect(lines.every((l) => l.kind !== 'chords' || l.tokens.every((t) => t.original === undefined))).toBe(true);
+  });
+
+  it('peta played berisi tiap chord unik (teks tanpa kurung)', () => {
+    const { played } = simplifySong(parseSong('(A/C#  Bm)\nA/C#  F').lines, 'simple');
+    expect([...played.keys()]).toEqual(['A/C#', 'Bm', 'F']);
+    expect(played.get('A/C#')?.played).toBe('A');
+    expect(played.get('F')?.played).toBe('F');
+  });
+
+  it('cache per teks chord + level dipakai ulang (boleh dioper dari luar)', () => {
+    const cache = new Map<string, PlayedChord>();
+    const fake: PlayedChord = { original: 'C', played: 'C', voicing: null, step: 0 };
+    cache.set('simple|C', fake);
+    const { played } = simplifySong(parseSong('C  G').lines, 'simple', cache);
+    expect(played.get('C')).toBe(fake);
+    expect(cache.has('simple|G')).toBe(true);
+    expect(cache.has('easiest|G')).toBe(false);
+  });
+
+  it('tidak mengubah input', () => {
+    const lines = parseSong('A/C#  Bm').lines;
+    const copy = structuredClone(lines);
+    simplifySong(lines, 'easiest');
+    expect(lines).toEqual(copy);
   });
 });

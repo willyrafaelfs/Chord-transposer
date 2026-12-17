@@ -2,6 +2,9 @@
 // Sumber aturan: docs/03-ATURAN-MUSIK.md §7.2–7.4. Pengguna main TANPA capo: satu-satunya cara
 // mempermudah adalah mengganti chord dengan chord lain yang tetap masuk.
 import { formatChord, parseChord } from './chord';
+import { splitTokenParens } from './parser';
+import type { ChordToken, ParsedLine } from './parser';
+import { alignChordTokens } from './transposer';
 import type { Chord } from './chord';
 import { analyzeQuality } from './quality';
 import type { QualityInfo } from './quality';
@@ -133,4 +136,48 @@ export function simplifyChord(chord: string, level: EasyLevel): PlayedChord {
     voicing: picked.voicing,
     step: picked.step,
   };
+}
+
+export interface SimplifiedSong {
+  lines: ParsedLine[];
+  /** Per chord unik (teks hasil transpose tanpa kurung) → chord yang dimainkan. */
+  played: Map<string, PlayedChord>;
+}
+
+/**
+ * Terapkan Mode Mudah ke seluruh lagu (setelah transpose): ganti nama chord, rapikan kolom (§6).
+ * `cache` (kunci `level|chord`) boleh dioper dari luar supaya hasil dipakai ulang; tidak ada state global.
+ * Input tidak diubah.
+ */
+export function simplifySong(
+  lines: readonly ParsedLine[],
+  level: EasyLevel,
+  cache: Map<string, PlayedChord> = new Map(),
+): SimplifiedSong {
+  const played = new Map<string, PlayedChord>();
+
+  const lookup = (chord: string): PlayedChord => {
+    const key = `${level}|${chord}`;
+    let result = cache.get(key);
+    if (!result) {
+      result = simplifyChord(chord, level);
+      cache.set(key, result);
+    }
+    if (!played.has(chord)) played.set(chord, result);
+    return result;
+  };
+
+  const simplifyToken = (token: ChordToken): ChordToken => {
+    if (!token.chord) return token;
+    const { open, core, close } = splitTokenParens(token.text);
+    const result = lookup(core);
+    if (result.played === core) return token;
+    return { col: token.col, text: open + result.played + close, chord: parseChord(result.played), original: core };
+  };
+
+  const out = lines.map((line): ParsedLine => {
+    if (line.kind !== 'chords') return line;
+    return { kind: 'chords', tokens: alignChordTokens(line.tokens.map(simplifyToken)) };
+  });
+  return { lines: out, played };
 }
