@@ -18,3 +18,6 @@ export function difficultyDots(difficulty: KeyDifficulty): string {
 export function difficultyWord(difficulty: KeyDifficulty): string {
   return DIFFICULTY_WORDS[difficulty];
 }
+
+/** Pesan kalau lagu gagal disimpan karena error tak terduga. */
+export const SAVE_FAILED_MESSAGE = 'Lagu gagal disimpan. Coba lagi.';

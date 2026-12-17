@@ -7,7 +7,7 @@ import { showToast } from '../components/toast';
 import { navigate } from '../router';
 import type { Screen } from '../router';
 import { SAMPLE_SONG } from '../sample-song';
-import { songTitle } from '../text';
+import { SAVE_FAILED_MESSAGE, songTitle } from '../text';
 
 const LONG_PRESS_MS = 500;
 const LONG_PRESS_MOVE_PX = 10;
@@ -107,7 +107,13 @@ function emptyLibrary(onChange: () => void): HTMLElement {
   add.addEventListener('click', () => navigate('/song/new'));
   const sample = h('button', { class: 'btn', text: 'Tambah lagu contoh', attrs: { type: 'button' } });
   sample.addEventListener('click', () => {
-    getStore().createSong(SAMPLE_SONG);
+    try {
+      getStore().createSong(SAMPLE_SONG);
+    } catch (error) {
+      console.error(error);
+      showToast(SAVE_FAILED_MESSAGE, 'warning');
+      return;
+    }
     onChange();
   });
   return h('div', { class: 'message' }, [
