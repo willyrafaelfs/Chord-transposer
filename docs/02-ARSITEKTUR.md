@@ -43,8 +43,10 @@ chord-transposer/
 │     ├─ screens/
 │     │  ├─ library.ts       → daftar lagu + cari
 │     │  ├─ editor.ts        → tambah/edit lagu
-│     │  ├─ viewer.ts        → tampilan lagu + kontrol (mode panggung)
+│     │  ├─ song-screen.ts   → tampilan lagu + kontrol (mode panggung), dipakai lagu & setlist
+│     │  ├─ viewer.ts        → #/song/:id (kunci & level disimpan ke lagu)
 │     │  ├─ setlists.ts      → daftar & edit setlist
+│     │  ├─ setlist-play.ts  → #/setlist/:id/play/:index (kunci & level disimpan ke item setlist)
 │     │  └─ settings.ts
 │     └─ platform/
 │        ├─ wake-lock.ts
