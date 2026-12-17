@@ -252,8 +252,49 @@ textarea {
 }
 
 .song-chord {
+  position: relative;
   color: var(--chord);
   font-weight: 700;
+}
+
+/* Chord yang bisa diketuk: area ketuk diperlebar dengan padding, lalu dinetralkan dengan margin
+   negatif yang sama, sehingga lebar & tinggi baris (dan posisi kolom) tidak berubah. */
+button.song-chord {
+  display: inline-block;
+  margin: -10px -3px;
+  padding: 10px 3px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  line-height: inherit;
+  white-space: pre;
+  vertical-align: baseline;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button.song-chord:active {
+  background: var(--surface-2);
+}
+
+/* Chord asli (hasil transpose) kecil, tidak memakan kolom. */
+.song-chord-original {
+  position: absolute;
+  left: 100%;
+  top: -0.45em;
+  margin-left: 1px;
+  color: var(--muted);
+  font-size: 0.6em;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+button.song-chord .song-chord-original {
+  top: calc(10px - 0.45em);
+  margin-left: -2px;
 }
 
 .song-empty {
