@@ -123,14 +123,23 @@ export function renderLibrary(): Screen {
     attrs: { type: 'button', 'aria-label': 'Pengaturan' },
   });
   settingsButton.addEventListener('click', () => navigate('/settings'));
+  const setlistButton = h('button', {
+    class: 'btn btn-ghost',
+    text: '☰',
+    attrs: { type: 'button', 'aria-label': 'Setlist' },
+  });
+  setlistButton.addEventListener('click', () => navigate('/setlists'));
 
   render();
 
   return {
     element: h('div', { class: 'screen' }, [
       h('header', { class: 'topbar topbar-stack' }, [
-        // TODO (Fase 9): tombol ☰ setlist.
-        h('div', { class: 'topbar-row' }, [h('h1', { class: 'topbar-title', text: 'Lagu-laguku' }), settingsButton]),
+        h('div', { class: 'topbar-row' }, [
+          h('h1', { class: 'topbar-title', text: 'Lagu-laguku' }),
+          settingsButton,
+          setlistButton,
+        ]),
         search,
       ]),
       list,

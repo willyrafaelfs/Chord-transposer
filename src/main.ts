@@ -6,6 +6,8 @@ import type { Route, Screen } from './ui/router';
 import { renderEditor } from './ui/screens/editor';
 import { renderLibrary } from './ui/screens/library';
 import { renderSettings } from './ui/screens/settings';
+import { renderSetlistPlay } from './ui/screens/setlist-play';
+import { renderSetlistEditor, renderSetlists } from './ui/screens/setlists';
 import { renderViewer } from './ui/screens/viewer';
 import { warnIfStorageProblem } from './ui/storage-warning';
 import { applyTheme } from './ui/theme';
@@ -17,6 +19,9 @@ const routes: Route[] = [
   { pattern: '/song/:id/edit', render: renderEditor },
   { pattern: '/song/:id', render: renderViewer },
   { pattern: '/settings', render: renderSettings },
+  { pattern: '/setlists', render: renderSetlists },
+  { pattern: '/setlist/:id', render: renderSetlistEditor },
+  { pattern: '/setlist/:id/play/:index', render: renderSetlistPlay },
 ];
 
 function notFound(): Screen {

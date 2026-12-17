@@ -897,3 +897,199 @@ button.song-chord:active {
   color: var(--muted);
   font-size: 0.85rem;
 }
+
+/* ---------- Setlist ---------- */
+
+.setlist-form {
+  padding-bottom: 32px;
+}
+
+.setlist-items-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  margin-top: 8px;
+}
+
+.setlist-heading {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.setlist-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--border);
+}
+
+.setlist-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.setlist-item-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.setlist-item-no {
+  flex: none;
+  width: 1.8em;
+  color: var(--muted);
+  font-weight: 700;
+  text-align: center;
+}
+
+.setlist-item-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: var(--touch);
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.setlist-item-title:active {
+  background: var(--surface);
+}
+
+.setlist-item-head .btn {
+  flex: none;
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+.setlist-item-head .btn:disabled {
+  opacity: 0.3;
+}
+
+.setlist-item-controls {
+  display: flex;
+  gap: var(--gap);
+  padding-left: calc(1.8em + 4px);
+}
+
+.setlist-item-controls .select {
+  flex: 1;
+  min-width: 0;
+}
+
+.setlist-empty {
+  padding: 16px 4px;
+  color: var(--muted);
+}
+
+.setlist-danger {
+  margin-top: 24px;
+}
+
+/* Bar atas mode panggung setlist: judul + info kunci bertumpuk, lalu ◀ 2/8 ▶. */
+.topbar-heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar-heading .key-info {
+  max-width: 100%;
+  font-size: 0.8rem;
+  text-align: left;
+}
+
+.setlist-nav {
+  flex: none;
+  padding: 0;
+  font-size: 1.1rem;
+}
+
+.setlist-nav:disabled {
+  opacity: 0.3;
+}
+
+.setlist-position {
+  flex: none;
+  min-width: 2.6em;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Dialog pilih lagu */
+.picker {
+  width: min(96vw, 480px);
+  height: min(86dvh, 720px);
+}
+
+.picker-box {
+  height: 100%;
+  padding-bottom: 8px;
+}
+
+.picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.picker-status {
+  min-height: 1.2em;
+  margin: -4px 0 0;
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
+.picker-list {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -16px;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.picker-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.picker-row:active {
+  background: var(--surface-2);
+}
+
+.picker-added {
+  flex: none;
+  min-width: 3em;
+  color: var(--accent);
+  font-weight: 700;
+  text-align: right;
+}
+
+.picker-empty {
+  padding: 16px;
+  color: var(--muted);
+}
