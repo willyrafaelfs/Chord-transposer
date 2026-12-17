@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SWIPE_MIN_PX, swipeDirection } from '../src/ui/swipe';
+import { SWIPE_MIN_PX, shouldBlockBrowserSwipe, swipeDirection } from '../src/ui/swipe';
 
 const edges = { atLeftEdge: true, atRightEdge: true };
 
@@ -24,5 +24,22 @@ describe('swipeDirection (geser > 80px pindah lagu, 05-UI-UX §4)', () => {
     expect(swipeDirection(-120, 0, { atLeftEdge: true, atRightEdge: false })).toBeNull();
     expect(swipeDirection(120, 0, { atLeftEdge: false, atRightEdge: true })).toBeNull();
     expect(swipeDirection(120, 0, { atLeftEdge: true, atRightEdge: false })).toBe('prev');
+  });
+});
+
+describe('shouldBlockBrowserSwipe (cegah gestur "kembali" browser)', () => {
+  it('gerakan horizontal di tepi → ditahan', () => {
+    expect(shouldBlockBrowserSwipe(30, 2, edges)).toBe(true);
+    expect(shouldBlockBrowserSwipe(-30, 2, edges)).toBe(true);
+  });
+
+  it('gerakan kecil atau vertikal (scroll lagu) → tidak ditahan', () => {
+    expect(shouldBlockBrowserSwipe(8, 0, edges)).toBe(false);
+    expect(shouldBlockBrowserSwipe(30, 40, edges)).toBe(false);
+  });
+
+  it('baris panjang masih bisa digeser ke arah itu → tidak ditahan', () => {
+    expect(shouldBlockBrowserSwipe(30, 0, { atLeftEdge: false, atRightEdge: true })).toBe(false);
+    expect(shouldBlockBrowserSwipe(-30, 0, { atLeftEdge: true, atRightEdge: false })).toBe(false);
   });
 });
