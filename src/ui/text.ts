@@ -1,6 +1,7 @@
 // Teks tampilan kecil yang dipakai beberapa layar.
 import type { KeyDifficulty } from '../core/key-difficulty';
 import type { EasyLevel } from '../core/simplifier';
+import type { MergeCounts, MergeSummary } from '../store/schema';
 
 /** Judul lagu untuk ditampilkan; judul kosong → "Tanpa judul". */
 export function songTitle(song: { title: string }): string {
@@ -52,4 +53,39 @@ const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'S
 export function formatSetlistDate(value: string): string {
   const [year, month, day] = value.split('-').map(Number);
   return `${day} ${MONTHS_SHORT[month - 1] ?? ''} ${year}`;
+}
+
+export function exportFileName(date: Date): string {
+  return `chord-transposer-${localDateString(date)}.json`;
+}
+
+function countsText(songs: number, setlists: number): string {
+  return [songs > 0 ? `${songs} lagu` : null, setlists > 0 ? `${setlists} setlist` : null]
+    .filter((part) => part !== null)
+    .join(', ');
+}
+
+export interface ImportSummaryInput {
+  totals: { songs: number; setlists: number };
+  summary: MergeSummary;
+  dropped: number;
+}
+
+/** Ringkasan sebelum import dikonfirmasi (satu poin per baris). */
+export function importSummaryText({ totals, summary, dropped }: ImportSummaryInput): string {
+  const line = (label: string, key: keyof MergeCounts): string | null => {
+    const text = countsText(summary.songs[key], summary.setlists[key]);
+    return text ? `• ${label}: ${text}` : null;
+  };
+  return [
+    `File berisi ${totals.songs} lagu dan ${totals.setlists} setlist.`,
+    line('Ditambahkan', 'added'),
+    line('Diperbarui (versi file lebih baru)', 'updated'),
+    line('Dilewati (versi di perangkat ini sama/lebih baru)', 'kept'),
+    dropped > 0 ? `• ${dropped} data rusak di file dilewati` : null,
+    summary.droppedItems > 0 ? `• ${summary.droppedItems} lagu di setlist dilewati karena lagunya tidak ada` : null,
+    'Tidak ada data yang dihapus.',
+  ]
+    .filter((part) => part !== null)
+    .join('\n');
 }
