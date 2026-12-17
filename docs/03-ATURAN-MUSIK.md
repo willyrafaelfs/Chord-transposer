@@ -189,7 +189,7 @@ Untuk chord **X** (sudah ditranspose), buat daftar kandidat sesuai urutan:
 | 1 | X tanpa bass slash, voicing `full` (hanya jika X punya slash) | `A` |
 | 2 | root + coreQuality, voicing `full` (hanya jika berbeda dari step 1) | `F#m7` → `F#m` |
 | 3 | voicing `mini` dari: X, X tanpa slash, root+coreQuality | `Bm` → xx4432 |
-| 4 | substitusi warna dari tabel `COLOR_SUBS` (lihat 04-DATA-VOICING.md) untuk root+coreQuality | `F` → `Fmaj7`, `Bm` → `Bm7` |
+| 4 | substitusi warna dari tabel `COLOR_SUBS` (lihat 04-DATA-VOICING.md) untuk root+coreQuality — **hanya jika X tanpa slash = root+coreQuality** (triad polos), supaya `F7`/`F6`/`F9` tidak jadi `Fmaj7` | `F` → `Fmaj7`, `F/A` → `Fmaj7`, `Bm` → `Bm7` |
 | 5 | power chord `root + "5"` (hanya jika fifth = perfect) | `Bb` → `Bb5` |
 
 Batas step per level:
