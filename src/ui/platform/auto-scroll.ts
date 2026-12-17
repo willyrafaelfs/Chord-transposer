@@ -14,7 +14,8 @@ export type StopReason = 'button' | 'touch' | 'manual-scroll' | 'end';
 
 export interface AutoScroller {
   readonly running: boolean;
-  start(): void;
+  /** `false` kalau tidak ada yang bisa di-scroll (lagu sudah muat di layar). */
+  start(): boolean;
   stop(reason?: StopReason): void;
   setSpeed(pxPerSecond: number): void;
   /** Lepas semua listener (saat layar ditutup). */
@@ -56,14 +57,16 @@ export function createAutoScroller(element: HTMLElement, options: AutoScrollOpti
     frame = requestAnimationFrame(tick);
   };
 
-  function start(): void {
-    if (running) return;
+  function start(): boolean {
+    if (running) return true;
+    if (element.scrollHeight <= element.clientHeight + 1) return false;
     if (atEnd()) element.scrollTop = 0; // sudah di bawah → mulai lagi dari atas
     running = true;
     lastTime = 0;
     position = element.scrollTop;
     frame = requestAnimationFrame(tick);
     options.onChange?.(true);
+    return true;
   }
 
   function stop(reason: StopReason = 'button'): void {
