@@ -2,7 +2,7 @@
 // ditangani browser. Dialog otomatis tertutup kalau rute berganti.
 import { h } from './dom';
 
-/** Pasang function openDialog(dialog: HTMLDialogElement, onClose: () => void): void { tampilkan `<dialog>` modal; dilepas dari DOM saat tertutup (termasuk saat rute berganti). */
+/** Pasang & tampilkan `<dialog>` modal; dilepas dari DOM saat tertutup (termasuk saat rute berganti). */
 export function openDialog(dialog: HTMLDialogElement, onClose: () => void = () => {}): void {
   const closeOnRoute = (): void => dialog.close();
   dialog.addEventListener('close', () => {
