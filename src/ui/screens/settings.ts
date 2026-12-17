@@ -1,16 +1,18 @@
 // Layar pengaturan (docs/05-UI-UX.md §5). Setiap perubahan langsung disimpan.
-// Export/import data menyusul di Fase 10.
+// Bagian Data: export semua data ke file JSON & import (gabung per id, tidak menghapus apa pun).
 import { version } from '../../../package.json';
 import { EASY_LEVELS, isEasyLevel } from '../../core/simplifier';
 import { FONT_SIZE_RANGE, SCROLL_SPEED_RANGE } from '../../store/schema';
 import type { Settings } from '../../store/schema';
 import { getStore } from '../../store/store';
+import { confirmDialog } from '../components/dialog';
 import { h, option } from '../components/dom';
+import { showToast } from '../components/toast';
 import { FONT_STEP } from '../fit-font';
 import { navigate } from '../router';
 import type { Screen } from '../router';
 import { warnIfStorageProblem } from '../storage-warning';
-import { EASY_LEVEL_LABELS } from '../text';
+import { EASY_LEVEL_LABELS, exportFileName, importSummaryText } from '../text';
 import { applyTheme } from '../theme';
 
 const THEME_LABELS: Readonly<Record<Settings['theme'], string>> = { dark: 'Gelap', light: 'Terang' };
@@ -21,6 +23,53 @@ function row(label: string, hint: string | null, control: HTMLElement, labelFor?
     ...(hint ? [h('span', { class: 'setting-hint', text: hint })] : []),
   ]);
   return h('div', { class: 'setting-row' }, [text, control]);
+}
+
+function downloadJson(fileName: string, value: unknown): void {
+  const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = h('a', { attrs: { href: url, download: fileName } });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportData(): void {
+  const data = getStore().exportData();
+  downloadJson(exportFileName(new Date()), data);
+  showToast(`Data diekspor: ${data.songs.length} lagu, ${data.setlists.length} setlist.`);
+}
+
+async function importFile(file: File): Promise<void> {
+  const store = getStore();
+  let raw: unknown;
+  try {
+    raw = JSON.parse(await file.text());
+  } catch {
+    showToast('File tidak bisa dibaca. Pilih file .json hasil export aplikasi ini.', 'warning');
+    return;
+  }
+  const preview = store.previewImport(raw);
+  if (!preview.ok) {
+    showToast(
+      preview.reason === 'newer'
+        ? 'File ini dari versi aplikasi yang lebih baru. Perbarui aplikasi dulu.'
+        : 'File ini bukan data Chord Transposer.',
+      'warning',
+    );
+    return;
+  }
+  const confirmed = await confirmDialog({
+    title: 'Import data?',
+    message: importSummaryText(preview),
+    confirmText: 'Import',
+  });
+  if (!confirmed) return;
+  const summary = store.importData(preview.data);
+  warnIfStorageProblem();
+  const changed = summary.songs.added + summary.songs.updated + summary.setlists.added + summary.setlists.updated;
+  showToast(changed === 0 ? 'Tidak ada yang berubah: semua data sudah ada.' : 'Import selesai.');
 }
 
 function toggle(id: string, checked: boolean, onChange: (value: boolean) => void): HTMLInputElement {
@@ -99,6 +148,21 @@ export function renderSettings(): Screen {
     applyTheme(settings.theme);
   });
 
+  // ---------- data ----------
+  const exportButton = h('button', { class: 'btn', text: 'Export', attrs: { type: 'button' } });
+  exportButton.addEventListener('click', exportData);
+  const importInput = h('input', {
+    attrs: { type: 'file', accept: 'application/json,.json', 'aria-label': 'Pilih file JSON untuk import' },
+  });
+  importInput.hidden = true;
+  const importButton = h('button', { class: 'btn', text: 'Import', attrs: { type: 'button' } });
+  importButton.addEventListener('click', () => importInput.click());
+  importInput.addEventListener('change', () => {
+    const file = importInput.files?.[0];
+    importInput.value = ''; // file yang sama bisa dipilih lagi
+    if (file) void importFile(file);
+  });
+
   const backButton = h('button', {
     class: 'btn btn-ghost',
     text: '←',
@@ -135,6 +199,10 @@ export function renderSettings(): Screen {
             ]),
             speedInput,
           ]),
+          h('h2', { class: 'settings-heading', text: 'Data' }),
+          row('Export data', 'Simpan semua lagu & setlist ke file JSON (cadangan / pindah HP).', exportButton),
+          row('Import data', 'Gabungkan dari file JSON. Data yang ada tidak dihapus.', importButton),
+          importInput,
           h('p', { class: 'settings-version', text: `Chord Transposer versi ${version}` }),
         ]),
       ]),
