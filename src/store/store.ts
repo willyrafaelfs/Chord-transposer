@@ -1,6 +1,7 @@
 // Satu-satunya modul yang membaca/menulis localStorage. Semua akses dibungkus try/catch:
 // kalau penyimpanan gagal, aplikasi tetap jalan dengan data di memori + peringatan.
 // Lihat docs/02-ARSITEKTUR.md bagian "Data tersimpan (store)".
+import { createId } from './id';
 import { normalizeOffset, parseKey } from '../core/keys';
 import type { KeyName } from '../core/keys';
 import type { EasyLevel } from '../core/simplifier';
@@ -87,7 +88,7 @@ function parseJson(raw: string): unknown {
 export function createStore(options: StoreOptions): Store {
   const storage = options.storage;
   const now = options.now ?? (() => Date.now());
-  const newId = options.newId ?? (() => crypto.randomUUID());
+  const newId = options.newId ?? (() => createId());
 
   let persistent = storage !== null;
   let warning: StoreWarning | null = storage ? null : 'unavailable';
