@@ -28,7 +28,10 @@ export function keepScreenOn(onStatus: (status: WakeLockStatus) => void): () => 
       }
       sentinel = lock;
       lock.addEventListener('release', () => {
-        if (sentinel === lock) sentinel = null;
+        if (sentinel !== lock) return;
+        sentinel = null;
+        // Dilepas sistem saat lagu masih terlihat (mis. hemat baterai) → minta lagi; gagal → indikator.
+        void request();
       });
       onStatus('active');
     } catch {
