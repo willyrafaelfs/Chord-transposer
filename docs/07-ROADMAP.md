@@ -62,9 +62,9 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] Tema gelap/terang, layar pengaturan
 
 ## Fase 9 — Setlist
-- [ ] CRUD setlist, tambah lagu, urutkan ↑↓
-- [ ] Kunci & level per item setlist
-- [ ] Mode panggung dalam setlist: ◀ ▶, swipe, posisi `2/8`
+- [x] CRUD setlist, tambah lagu, urutkan ↑↓
+- [x] Kunci & level per item setlist
+- [x] Mode panggung dalam setlist: ◀ ▶, swipe, posisi `2/8`
 
 ## Fase 10 — Export/import, PWA, deploy
 - [ ] Export & import JSON (validasi + ringkasan + konfirmasi + gabung per id)
