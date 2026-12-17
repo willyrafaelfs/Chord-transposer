@@ -5,7 +5,7 @@ import { createId } from './id';
 import { normalizeOffset, parseKey } from '../core/keys';
 import type { KeyName } from '../core/keys';
 import type { EasyLevel } from '../core/simplifier';
-import { emptyData, normalizeDraft, normalizeStoredData } from './schema';
+import { emptyData, mergeSettings, normalizeDraft, normalizeStoredData } from './schema';
 import type { EditorDraft, NormalizeResult, Settings, Song, StoredData } from './schema';
 
 export const STORAGE_KEY = 'chord-transposer:v1';
@@ -62,6 +62,8 @@ export interface Store {
   setLastOffset(id: string, offset: number): void;
   setLastEasyLevel(id: string, level: EasyLevel): void;
   getSettings(): Settings;
+  /** Ubah sebagian pengaturan; hasil akhir (sudah dijepit/divalidasi) dikembalikan. */
+  updateSettings(patch: Partial<Settings>): Settings;
   getDraft(): EditorDraft | null;
   saveDraft(draft: DraftInput): void;
   clearDraft(): void;
@@ -253,6 +255,16 @@ export function createStore(options: StoreOptions): Store {
     },
 
     getSettings: () => clone(data.settings),
+
+    updateSettings(patch) {
+      const next = mergeSettings(data.settings, patch);
+      const changed = (Object.keys(next) as (keyof Settings)[]).some((key) => next[key] !== data.settings[key]);
+      if (changed) {
+        data.settings = next;
+        persist();
+      }
+      return clone(next);
+    },
 
     getDraft: () => (draft ? clone(draft) : null),
 

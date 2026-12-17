@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, SCHEMA_VERSION, emptyData, normalizeDraft, normalizeStoredData } from '../src/store/schema';
-import type { Song, StoredData } from '../src/store/schema';
+import { DEFAULT_SETTINGS, SCHEMA_VERSION, emptyData, mergeSettings, normalizeDraft, normalizeStoredData } from '../src/store/schema';
+import type { Settings, Song, StoredData } from '../src/store/schema';
 
 const song: Song = {
   id: 's1',
@@ -146,5 +146,33 @@ describe('normalizeDraft', () => {
 
   it.each([null, 'x', { songId: 5 }, { songId: null, content: 1 }])('draft rusak → null (%j)', (raw) => {
     expect(normalizeDraft(raw)).toBeNull();
+  });
+});
+
+describe('mergeSettings', () => {
+  it('menggabungkan perubahan sebagian', () => {
+    expect(mergeSettings(DEFAULT_SETTINGS, { theme: 'light', fitToScreen: false })).toEqual({
+      ...DEFAULT_SETTINGS,
+      theme: 'light',
+      fitToScreen: false,
+    });
+  });
+
+  it('angka di luar rentang dijepit, pecahan dibulatkan', () => {
+    expect(mergeSettings(DEFAULT_SETTINGS, { fontSize: 40, scrollSpeed: 1 })).toMatchObject({ fontSize: 32, scrollSpeed: 5 });
+    expect(mergeSettings(DEFAULT_SETTINGS, { fontSize: 8, scrollSpeed: 200 })).toMatchObject({ fontSize: 12, scrollSpeed: 80 });
+    expect(mergeSettings(DEFAULT_SETTINGS, { fontSize: 19.6 })).toMatchObject({ fontSize: 20 });
+  });
+
+  it('nilai tidak sah diabaikan (nilai lama tetap)', () => {
+    const current = { ...DEFAULT_SETTINGS, theme: 'light' as const, fontSize: 22 };
+    const bad = { theme: 'biru', fontSize: Number.NaN, defaultEasyLevel: 'gampang', showOriginalChord: 'ya' };
+    expect(mergeSettings(current, bad as unknown as Partial<Settings>)).toEqual(current);
+  });
+
+  it('tidak mengubah objek asal', () => {
+    const current = { ...DEFAULT_SETTINGS };
+    mergeSettings(current, { fontSize: 24 });
+    expect(current).toEqual(DEFAULT_SETTINGS);
   });
 });

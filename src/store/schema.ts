@@ -184,6 +184,27 @@ function normalizeSettings(raw: unknown): Settings {
   };
 }
 
+function clampToRange(value: unknown, range: { min: number; max: number }, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.min(range.max, Math.max(range.min, Math.round(value)));
+}
+
+/**
+ * Gabungkan perubahan pengaturan dari UI. Angka dijepit ke rentangnya; nilai yang tidak sah
+ * diabaikan (nilai lama dipertahankan). Objek asal tidak diubah.
+ */
+export function mergeSettings(current: Settings, patch: Partial<Settings>): Settings {
+  const p: Obj = { ...patch };
+  return {
+    fontSize: clampToRange(p.fontSize, FONT_SIZE_RANGE, current.fontSize),
+    fitToScreen: bool(p.fitToScreen, current.fitToScreen),
+    showOriginalChord: bool(p.showOriginalChord, current.showOriginalChord),
+    defaultEasyLevel: easyLevel(p.defaultEasyLevel, current.defaultEasyLevel),
+    scrollSpeed: clampToRange(p.scrollSpeed, SCROLL_SPEED_RANGE, current.scrollSpeed),
+    theme: p.theme === 'light' || p.theme === 'dark' ? p.theme : current.theme,
+  };
+}
+
 function normalizeV1(raw: Obj): { data: StoredData; dropped: number } {
   let dropped = 0;
   const onDrop = (): void => {

@@ -182,6 +182,30 @@ describe('lastOffset', () => {
   });
 });
 
+describe('pengaturan', () => {
+  it('updateSettings menyimpan & menjepit nilai, getSettings mengembalikan salinan', () => {
+    const store = makeStore();
+    expect(store.updateSettings({ fontSize: 50, theme: 'light' })).toMatchObject({ fontSize: 32, theme: 'light' });
+    const copy = store.getSettings();
+    copy.fontSize = 12;
+    expect(store.getSettings().fontSize).toBe(32);
+    expect(makeStore().getSettings()).toMatchObject({ fontSize: 32, theme: 'light' });
+  });
+
+  it('defaultEasyLevel dipakai untuk lagu baru', () => {
+    const store = makeStore();
+    store.updateSettings({ defaultEasyLevel: 'easiest' });
+    expect(store.createSong(input).lastEasyLevel).toBe('easiest');
+  });
+
+  it('tanpa perubahan → tidak menulis', () => {
+    const store = makeStore();
+    const before = storage.writes;
+    store.updateSettings({ fontSize: store.getSettings().fontSize });
+    expect(storage.writes).toBe(before);
+  });
+});
+
 describe('lastEasyLevel', () => {
   it('disimpan per lagu, tidak mengubah updatedAt maupun isi', () => {
     const store = makeStore();
