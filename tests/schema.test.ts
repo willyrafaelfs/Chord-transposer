@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, SCHEMA_VERSION, emptyData, isLocalDate, mergeSettings, normalizeDraft, normalizeStoredData } from '../src/store/schema';
+import { DEFAULT_SETTINGS, SCHEMA_VERSION, emptyData, isLocalDate, mergeData, mergeSettings, normalizeDraft, normalizeStoredData } from '../src/store/schema';
 import type { Settings, Song, StoredData } from '../src/store/schema';
 
 const song: Song = {
@@ -192,5 +192,80 @@ describe('isLocalDate', () => {
 
   it('bukan string → false', () => {
     expect(isLocalDate(20261220)).toBe(false);
+  });
+});
+
+describe('mergeData (import, gabung per id)', () => {
+  const mk = (id: string, updatedAt: number, extra: Partial<Song> = {}): Song => ({
+    ...song,
+    id,
+    title: `Lagu ${id}`,
+    createdAt: 1,
+    updatedAt,
+    lastOpenedAt: updatedAt,
+    ...extra,
+  });
+  const data = (songs: Song[], setlists: StoredData['setlists'] = [], settings = DEFAULT_SETTINGS): StoredData => ({
+    version: 1,
+    songs,
+    setlists,
+    settings,
+  });
+
+  it('lagu baru ditambahkan, yang tidak ada di file tidak dihapus', () => {
+    const { data: merged, summary } = mergeData(data([mk('a', 10)]), data([mk('b', 5)]));
+    expect(merged.songs.map((s) => s.id)).toEqual(['a', 'b']);
+    expect(summary.songs).toEqual({ added: 1, updated: 0, kept: 0 });
+  });
+
+  it('id sama: versi file dipakai hanya kalau lebih baru diedit (updatedAt)', () => {
+    const current = data([mk('a', 10, { content: 'lama' }), mk('b', 10, { content: 'HP' })]);
+    const incoming = data([mk('a', 20, { content: 'baru' }), mk('b', 5, { content: 'file lama' })]);
+    const { data: merged, summary } = mergeData(current, incoming);
+    expect(merged.songs.map((s) => s.content)).toEqual(['baru', 'HP']);
+    expect(summary.songs).toEqual({ added: 0, updated: 1, kept: 1 });
+  });
+
+  it('updatedAt sama → data di HP dipertahankan', () => {
+    const { data: merged, summary } = mergeData(data([mk('a', 10, { content: 'HP' })]), data([mk('a', 10, { content: 'file' })]));
+    expect(merged.songs[0].content).toBe('HP');
+    expect(summary.songs.kept).toBe(1);
+  });
+
+  it('setlist digabung dengan aturan yang sama', () => {
+    const sl = (id: string, updatedAt: number, name: string) => ({ id, name, items: [], createdAt: 1, updatedAt });
+    const { data: merged, summary } = mergeData(
+      data([], [sl('x', 10, 'HP'), sl('y', 10, 'HP')]),
+      data([], [sl('x', 20, 'File'), sl('y', 1, 'File lama'), sl('z', 1, 'Baru')]),
+    );
+    expect(merged.setlists.map((s) => s.name)).toEqual(['File', 'HP', 'Baru']);
+    expect(summary.setlists).toEqual({ added: 1, updated: 1, kept: 1 });
+  });
+
+  it('item setlist yang lagunya tidak ada di mana pun dibuang', () => {
+    const items = [
+      { songId: 'a', offset: 0, easyLevel: 'simple' as const },
+      { songId: 'hilang', offset: 2, easyLevel: 'simple' as const },
+    ];
+    const { data: merged, summary } = mergeData(
+      data([mk('a', 1)]),
+      data([], [{ id: 'x', name: 'S', items, createdAt: 1, updatedAt: 1 }]),
+    );
+    expect(merged.setlists[0].items.map((i) => i.songId)).toEqual(['a']);
+    expect(summary.droppedItems).toBe(1);
+  });
+
+  it('pengaturan HP ini dipertahankan', () => {
+    const mine = { ...DEFAULT_SETTINGS, theme: 'light' as const };
+    const theirs = { ...DEFAULT_SETTINGS, fontSize: 30 };
+    expect(mergeData(data([], [], mine), data([], [], theirs)).data.settings).toEqual(mine);
+  });
+
+  it('tidak mengubah input', () => {
+    const current = data([mk('a', 10)]);
+    const incoming = data([mk('a', 20), mk('b', 1)]);
+    const before = structuredClone([current, incoming]);
+    mergeData(current, incoming);
+    expect([current, incoming]).toEqual(before);
   });
 });

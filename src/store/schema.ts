@@ -259,3 +259,65 @@ export function normalizeDraft(raw: unknown): EditorDraft | null {
   if (typeof originalKey !== 'string') return null;
   return { songId, title, artist, originalKey: keyName(originalKey), content, savedAt: num(savedAt, 0) };
 }
+
+// ---------- import: gabung per id ----------
+
+export interface MergeCounts {
+  /** Id belum ada → ditambahkan. */
+  added: number;
+  /** Id sudah ada dan versi file lebih baru diedit → diganti versi file. */
+  updated: number;
+  /** Id sudah ada dan versi di perangkat sama/lebih baru → dipertahankan. */
+  kept: number;
+}
+
+export interface MergeSummary {
+  songs: MergeCounts;
+  setlists: MergeCounts;
+  /** Item setlist yang lagunya tidak ada (dibuang). */
+  droppedItems: number;
+}
+
+function mergeById<T extends { id: string; updatedAt: number }>(current: readonly T[], incoming: readonly T[]): {
+  items: T[];
+  counts: MergeCounts;
+} {
+  const items = current.map((item) => structuredClone(item));
+  const index = new Map(items.map((item, i) => [item.id, i]));
+  const counts: MergeCounts = { added: 0, updated: 0, kept: 0 };
+  for (const item of incoming) {
+    const at = index.get(item.id);
+    if (at === undefined) {
+      index.set(item.id, items.length);
+      items.push(structuredClone(item));
+      counts.added++;
+    } else if (item.updatedAt > items[at].updatedAt) {
+      items[at] = structuredClone(item);
+      counts.updated++;
+    } else {
+      counts.kept++;
+    }
+  }
+  return { items, counts };
+}
+
+/**
+ * Gabungkan data hasil import ke data perangkat berdasarkan `id`. Tidak pernah menghapus data
+ * yang sudah ada: id yang sama diganti versi file hanya kalau versi file lebih baru diedit
+ * (`updatedAt`). Pengaturan perangkat dipertahankan. Input tidak diubah.
+ */
+export function mergeData(current: StoredData, incoming: StoredData): { data: StoredData; summary: MergeSummary } {
+  const songs = mergeById(current.songs, incoming.songs);
+  const setlists = mergeById(current.setlists, incoming.setlists);
+  const songIds = new Set(songs.items.map((song) => song.id));
+  let droppedItems = 0;
+  for (const setlist of setlists.items) {
+    const kept = setlist.items.filter((item) => songIds.has(item.songId));
+    droppedItems += setlist.items.length - kept.length;
+    setlist.items = kept;
+  }
+  return {
+    data: { version: SCHEMA_VERSION, songs: songs.items, setlists: setlists.items, settings: { ...current.settings } },
+    summary: { songs: songs.counts, setlists: setlists.counts, droppedItems },
+  };
+}
