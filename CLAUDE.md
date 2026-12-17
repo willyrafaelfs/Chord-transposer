@@ -40,6 +40,7 @@ npm run build        # build produksi ke dist/
 | `docs/05-UI-UX.md` | Layar, layout HP, interaksi |
 | `docs/06-TEST-CASES.md` | Kasus uji dengan hasil yang diharapkan |
 | `docs/07-ROADMAP.md` | Fase pengerjaan + checklist |
+| `docs/08-DEPLOY.md` | Deploy HTTPS (GitHub Pages / Netlify), pindah data, pasang di HP |
 | `docs/contoh-lagu.txt` | Lagu contoh untuk uji manual |
 
 ## Aturan kerja (WAJIB)
