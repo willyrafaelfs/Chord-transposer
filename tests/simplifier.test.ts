@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { formatFrets } from '../src/core/fretboard';
 import { parseSong } from '../src/core/parser';
 import type { ParsedLine } from '../src/core/parser';
-import { isSafeSubstitute, playedLevel, simplifyChord, simplifySong } from '../src/core/simplifier';
+import { isEasyLevel, isSafeSubstitute, playedLevel, simplifyChord, simplifySong } from '../src/core/simplifier';
 import type { PlayedChord } from '../src/core/simplifier';
 import { chordLineToString } from '../src/core/transposer';
 import type { EasyLevel } from '../src/core/simplifier';
@@ -212,5 +212,11 @@ describe('simplifySong', () => {
     const copy = structuredClone(lines);
     simplifySong(lines, 'easiest');
     expect(lines).toEqual(copy);
+  });
+});
+
+describe('isEasyLevel', () => {
+  it('hanya tiga level yang sah', () => {
+    expect(['original', 'simple', 'easiest', 'mudah', ''].map(isEasyLevel)).toEqual([true, true, true, false, false]);
   });
 });

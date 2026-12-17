@@ -16,6 +16,10 @@ export type EasyLevel = 'original' | 'simple' | 'easiest';
 
 export const EASY_LEVELS: readonly EasyLevel[] = ['original', 'simple', 'easiest'];
 
+export function isEasyLevel(value: string): value is EasyLevel {
+  return (EASY_LEVELS as readonly string[]).includes(value);
+}
+
 function isPowerChordSafe(original: QualityInfo, candidate: QualityInfo): boolean {
   return (
     candidate.third === 'none' &&

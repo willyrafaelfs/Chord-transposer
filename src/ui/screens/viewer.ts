@@ -4,7 +4,7 @@ import { keyDifficulty } from '../../core/key-difficulty';
 import { keyInfoText, keysOfMode, normalizeOffset, parseKey, transposeKey } from '../../core/keys';
 import type { KeyInfo } from '../../core/keys';
 import { parseSong } from '../../core/parser';
-import { EASY_LEVELS, simplifySong } from '../../core/simplifier';
+import { EASY_LEVELS, isEasyLevel, simplifySong } from '../../core/simplifier';
 import type { EasyLevel, PlayedChord } from '../../core/simplifier';
 import { transposeSong } from '../../core/transposer';
 import { getStore } from '../../store/store';
@@ -13,7 +13,7 @@ import { h, option } from '../components/dom';
 import { renderSong } from '../components/song-view';
 import { navigate } from '../router';
 import type { RouteParams, Screen } from '../router';
-import { difficultyDots, difficultyWord, songTitle } from '../text';
+import { EASY_LEVEL_LABELS, difficultyDots, difficultyWord, songTitle } from '../text';
 
 const LIBRARY_PATH = '/';
 
@@ -29,16 +29,6 @@ function messageScreen(text: string): Screen {
 
 function keyOptions(original: KeyInfo): HTMLOptionElement[] {
   return keysOfMode(original.minor).map((key) => option(key.name, key.name));
-}
-
-const LEVEL_LABELS: Readonly<Record<EasyLevel, string>> = {
-  original: 'Asli',
-  simple: 'Sederhana',
-  easiest: 'Paling mudah',
-};
-
-function isEasyLevel(value: string): value is EasyLevel {
-  return (EASY_LEVELS as readonly string[]).includes(value);
 }
 
 function vibrate(): void {
@@ -81,7 +71,7 @@ export function renderViewer(params: RouteParams): Screen {
   const levelSelect = h(
     'select',
     { class: 'select', attrs: { 'aria-label': 'Level Mode Mudah' } },
-    EASY_LEVELS.map((value) => option(value, LEVEL_LABELS[value])),
+    EASY_LEVELS.map((value) => option(value, EASY_LEVEL_LABELS[value])),
   );
 
   // Lencana ● / ●● / ●●● per kunci: dihitung ulang hanya saat level berubah (isi lagu tetap
