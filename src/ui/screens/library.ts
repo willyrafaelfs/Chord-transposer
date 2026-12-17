@@ -117,13 +117,20 @@ export function renderLibrary(): Screen {
   });
   addButton.addEventListener('click', () => navigate('/song/new'));
 
+  const settingsButton = h('button', {
+    class: 'btn btn-ghost',
+    text: '⚙',
+    attrs: { type: 'button', 'aria-label': 'Pengaturan' },
+  });
+  settingsButton.addEventListener('click', () => navigate('/settings'));
+
   render();
 
   return {
     element: h('div', { class: 'screen' }, [
       h('header', { class: 'topbar topbar-stack' }, [
-        // TODO (Fase 8/9): tombol ⚙ pengaturan dan ☰ setlist.
-        h('h1', { class: 'topbar-title', text: 'Lagu-laguku' }),
+        // TODO (Fase 9): tombol ☰ setlist.
+        h('div', { class: 'topbar-row' }, [h('h1', { class: 'topbar-title', text: 'Lagu-laguku' }), settingsButton]),
         search,
       ]),
       list,

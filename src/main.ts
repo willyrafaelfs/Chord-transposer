@@ -5,14 +5,18 @@ import { navigate, startRouter } from './ui/router';
 import type { Route, Screen } from './ui/router';
 import { renderEditor } from './ui/screens/editor';
 import { renderLibrary } from './ui/screens/library';
+import { renderSettings } from './ui/screens/settings';
 import { renderViewer } from './ui/screens/viewer';
 import { warnIfStorageProblem } from './ui/storage-warning';
+import { applyTheme } from './ui/theme';
+import { getStore } from './store/store';
 
 const routes: Route[] = [
   { pattern: '/', render: renderLibrary },
   { pattern: '/song/new', render: renderEditor },
   { pattern: '/song/:id/edit', render: renderEditor },
   { pattern: '/song/:id', render: renderViewer },
+  { pattern: '/settings', render: renderSettings },
 ];
 
 function notFound(): Screen {
@@ -29,6 +33,7 @@ function notFound(): Screen {
 
 const app = document.querySelector<HTMLDivElement>('#app');
 if (app) {
+  applyTheme(getStore().getSettings().theme);
   startRouter(app, routes, notFound);
   warnIfStorageProblem();
 }
