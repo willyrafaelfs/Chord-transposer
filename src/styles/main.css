@@ -541,3 +541,66 @@ textarea {
   flex: none;
   white-space: nowrap;
 }
+
+/* ---------- Diagram chord (SVG) ---------- */
+
+.chord-diagram {
+  display: block;
+  color: var(--text);
+  overflow: visible;
+}
+
+.chord-diagram-name {
+  fill: currentColor;
+  font-family: var(--font-song);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.chord-diagram-fret,
+.chord-diagram-string {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+}
+
+.chord-diagram-nut {
+  stroke: var(--text);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.chord-diagram-dot {
+  fill: var(--chord);
+}
+
+.chord-diagram-open {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.chord-diagram-muted {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.chord-diagram-position {
+  fill: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 10px;
+}
+
+.chord-diagram.is-empty {
+  width: 120px;
+  padding: 8px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.chord-diagram.is-empty .chord-diagram-name {
+  color: var(--text);
+  font-family: var(--font-song);
+  font-weight: 700;
+}
