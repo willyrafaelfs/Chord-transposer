@@ -45,10 +45,10 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] Komponen diagram chord SVG
 
 ## Fase 6 — Mode Mudah
-- [ ] `simplifier.ts`: tangga step 0–5, aturan pengaman, pemilihan kandidat, cache
-- [ ] Test G lulus
-- [ ] UI: pilihan level, chord pengganti + chord asli kecil, ketuk chord → bottom sheet diagram
-- [ ] Simpan `lastEasyLevel` per lagu
+- [x] `simplifier.ts`: tangga step 0–5, aturan pengaman, pemilihan kandidat, cache
+- [x] Test G lulus
+- [x] UI: pilihan level, chord pengganti + chord asli kecil, ketuk chord → bottom sheet diagram
+- [x] Simpan `lastEasyLevel` per lagu
 
 ## Fase 7 — Lencana kesulitan kunci
 - [ ] `key-difficulty.ts` + test H lulus
