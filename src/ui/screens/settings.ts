@@ -6,14 +6,12 @@ import { FONT_SIZE_RANGE, SCROLL_SPEED_RANGE } from '../../store/schema';
 import type { Settings } from '../../store/schema';
 import { getStore } from '../../store/store';
 import { h, option } from '../components/dom';
+import { FONT_STEP } from '../fit-font';
 import { navigate } from '../router';
 import type { Screen } from '../router';
 import { warnIfStorageProblem } from '../storage-warning';
 import { EASY_LEVEL_LABELS } from '../text';
 import { applyTheme } from '../theme';
-
-/** Langkah A−/A+ (px). Sama dengan tombol di tampilan lagu. */
-export const FONT_STEP = 2;
 
 const THEME_LABELS: Readonly<Record<Settings['theme'], string>> = { dark: 'Gelap', light: 'Terang' };
 

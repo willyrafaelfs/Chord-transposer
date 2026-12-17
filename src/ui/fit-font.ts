@@ -4,6 +4,9 @@ import type { ParsedLine } from '../core/parser';
 import { chordLineToString } from '../core/transposer';
 import { FONT_SIZE_RANGE } from '../store/schema';
 
+/** Langkah tombol A−/A+ (px). */
+export const FONT_STEP = 2;
+
 /** Lebar satu karakter monospace dibanding ukuran font (perkiraan dokumen). */
 export const DEFAULT_CHAR_WIDTH_RATIO = 0.6;
 

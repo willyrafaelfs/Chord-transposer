@@ -334,6 +334,72 @@ button.song-chord:active {
   min-width: 0;
 }
 
+.easy-controls .btn {
+  flex: none;
+  padding: 0;
+  font-size: 1.05rem;
+}
+
+.play-button {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1;
+}
+
+.play-icon {
+  font-size: 1.05rem;
+}
+
+.play-speed {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
+.play-button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Mode panggung: ketuk lagu → bar atas & kontrol bawah disembunyikan. */
+.viewer.is-immersive > .topbar,
+.viewer.is-immersive > .controls {
+  display: none;
+}
+
+.wake-indicator {
+  flex: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.song-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.speed-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.speed-value {
+  font-weight: 700;
+}
+
+.speed-scale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .transpose-controls .btn {
   flex: none;
   min-width: 64px;
