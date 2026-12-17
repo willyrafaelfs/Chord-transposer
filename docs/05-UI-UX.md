@@ -123,7 +123,8 @@
 - **Pas layar** (aktif default): hitung karakter baris terpanjang, set
   `font-size = min(fontSizePengguna, lebarKonten / (panjangMaks × 0.6))`.
   Baris **tidak pernah** di-wrap (`white-space: pre`), sisa overflow bisa digeser horizontal.
-- **Auto-scroll**: tombol ▶/⏸. Kecepatan diatur di bottom sheet (slider 5–80 px/detik).
+- **Auto-scroll**: tombol ▶/⏸ (angka kecepatan tampil kecil di tombol). Kecepatan diatur di bottom sheet
+  (slider 5–80 px/detik) yang dibuka dengan **menahan tombol ▶**; nilainya juga jadi default di pengaturan.
   Berhenti otomatis saat layar disentuh/di-scroll manual; lanjut hanya lewat tombol.
   Pakai `requestAnimationFrame`.
 - **Wake Lock**: aktif saat layar ini terbuka; minta ulang saat `visibilitychange` kembali `visible`.
