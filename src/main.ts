@@ -1,11 +1,29 @@
 // Bootstrap aplikasi + router hash (lihat docs/02-ARSITEKTUR.md).
-// TODO (Fase 3): pasang router hash dan render layar sesuai rute.
 import './styles/main.css';
+import { h } from './ui/components/dom';
+import { navigate, startRouter } from './ui/router';
+import type { Route, Screen } from './ui/router';
+import { renderEditor } from './ui/screens/editor';
+import { renderViewer } from './ui/screens/viewer';
+
+const routes: Route[] = [
+  // TODO (Fase 4): `#/` menjadi layar perpustakaan.
+  { pattern: '/', redirect: '/song/new' },
+  { pattern: '/song/new', render: renderEditor },
+  { pattern: '/song/:id', render: renderViewer },
+];
+
+function notFound(): Screen {
+  const home = h('button', { class: 'btn btn-primary', text: 'Ke halaman awal', attrs: { type: 'button' } });
+  home.addEventListener('click', () => navigate('/'));
+  return {
+    element: h('div', { class: 'screen' }, [
+      h('main', { class: 'screen-body' }, [
+        h('div', { class: 'message' }, [h('p', { text: 'Halaman tidak ditemukan.' }), home]),
+      ]),
+    ]),
+  };
+}
 
 const app = document.querySelector<HTMLDivElement>('#app');
-
-if (app) {
-  const heading = document.createElement('h1');
-  heading.textContent = 'Chord Transposer';
-  app.replaceChildren(heading);
-}
+if (app) startRouter(app, routes, notFound);
