@@ -1,5 +1,6 @@
 // Layar tampilan lagu + kontrol transpose & Mode Mudah. Lihat docs/05-UI-UX.md §3.
 // Belum ada auto-scroll & wake lock (Fase 8).
+import { keyDifficulty } from '../../core/key-difficulty';
 import { keyInfoText, keysOfMode, normalizeOffset, parseKey, transposeKey } from '../../core/keys';
 import type { KeyInfo } from '../../core/keys';
 import { parseSong } from '../../core/parser';
@@ -12,7 +13,7 @@ import { h, option } from '../components/dom';
 import { renderSong } from '../components/song-view';
 import { navigate } from '../router';
 import type { RouteParams, Screen } from '../router';
-import { songTitle } from '../text';
+import { difficultyDots, difficultyWord, songTitle } from '../text';
 
 const LIBRARY_PATH = '/';
 
@@ -27,9 +28,7 @@ function messageScreen(text: string): Screen {
 }
 
 function keyOptions(original: KeyInfo): HTMLOptionElement[] {
-  return keysOfMode(original.minor).map((key) =>
-    option(key.name, key.root === original.root ? `${key.name} (asli)` : key.name),
-  );
+  return keysOfMode(original.minor).map((key) => option(key.name, key.name));
 }
 
 const LEVEL_LABELS: Readonly<Record<EasyLevel, string>> = {
@@ -85,6 +84,18 @@ export function renderViewer(params: RouteParams): Screen {
     EASY_LEVELS.map((value) => option(value, LEVEL_LABELS[value])),
   );
 
+  // Lencana ● / ●● / ●●● per kunci: dihitung ulang hanya saat level berubah (isi lagu tetap
+  // selama layar ini terbuka), bukan setiap transpose.
+  const updateBadges = (): void => {
+    const badges = keyDifficulty(lines, original, level, cache);
+    for (const opt of keySelect.options) {
+      const difficulty = badges.get(opt.value) ?? 3;
+      const isOriginal = parseKey(opt.value)?.root === original.root;
+      opt.textContent = `${opt.value}  ${difficultyDots(difficulty)}${isOriginal ? '  (asli)' : ''}`;
+      opt.setAttribute('aria-label', `${opt.value}, ${difficultyWord(difficulty)}${isOriginal ? ', kunci asli' : ''}`);
+    }
+  };
+
   const render = (): void => {
     const target = transposeKey(original, offset);
     const simplified = simplifySong(transposeSong(lines, offset, target), level, cache);
@@ -113,6 +124,7 @@ export function renderViewer(params: RouteParams): Screen {
     if (!isEasyLevel(levelSelect.value)) return;
     level = levelSelect.value;
     store.setLastEasyLevel(song.id, level);
+    updateBadges();
     render();
   });
   // Ketuk chord → bottom sheet diagram.
@@ -123,6 +135,7 @@ export function renderViewer(params: RouteParams): Screen {
     if (result) openChordSheet(result);
   });
 
+  updateBadges();
   render();
 
   return {
