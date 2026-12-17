@@ -25,10 +25,10 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] `docs/contoh-lagu.txt` terbaca benar (cek manual lewat test snapshot)
 
 ## Fase 3 — UI dasar (tanpa simpan)
-- [ ] Layar editor + tampilan lagu dengan tombol −½ / +½ dan dropdown kunci
-- [ ] Info "Asli C → Sekarang D (+2)"
-- [ ] Chord berwarna, monospace, tanpa wrap
-- [ ] Router hash sederhana
+- [x] Layar editor + tampilan lagu dengan tombol −½ / +½ dan dropdown kunci
+- [x] Info "Asli C → Sekarang D (+2)"
+- [x] Chord berwarna, monospace, tanpa wrap
+- [x] Router hash sederhana
 - [ ] Dicoba di HP lewat `npm run dev -- --host`
 
 ## Fase 4 — Penyimpanan & perpustakaan
