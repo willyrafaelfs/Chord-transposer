@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { parseChord } from '../src/core/chord';
+import { analyzeQuality } from '../src/core/quality';
 import { formatFrets, lowestPitchClass, soundedPitchClasses } from '../src/core/fretboard';
 import type { Fret } from '../src/core/fretboard';
 import { toPitchClass } from '../src/core/notes';
 import type { PitchClass } from '../src/core/notes';
 import {
   BARRE_QUALITIES,
+  COLOR_SUBS,
   VOICINGS,
+  colorSubstitutes,
   generateBarre,
   lookupQuality,
   powerChord,
@@ -348,5 +351,42 @@ describe('voicingsFor + generator', () => {
   it('slash chord tidak pernah dibuat generator', () => {
     expect(voicingsForChord('Bb/D')).toEqual([]);
     expect(voicingsForChord('C5/G')).toEqual([]);
+  });
+});
+
+// ---------- Substitusi warna (COLOR_SUBS, dipakai di step 4) ----------
+
+describe('COLOR_SUBS', () => {
+  it('sama dengan tabel di 04-DATA-VOICING.md', () => {
+    expect(COLOR_SUBS.map((s) => [s.name, s.substitute])).toEqual([
+      ['F', 'Fmaj7'],
+      ['Bm', 'Bm7'],
+      ['C#m', 'C#m7'],
+      ['F#m', 'F#m7'],
+    ]);
+  });
+
+  it.each(COLOR_SUBS.map((s) => [s.name, s.substitute] as const))(
+    '%s → %s lolos aturan pengaman (root, third, fifth sama) dan punya bentuk',
+    (name, substitute) => {
+      const from = parseChord(name);
+      const to = parseChord(substitute);
+      expect(from && to).toBeTruthy();
+      if (!from || !to) return;
+      expect(to.root).toBe(from.root);
+      const a = analyzeQuality(from.quality);
+      const b = analyzeQuality(to.quality);
+      expect([b.third, b.fifth]).toEqual([a.third, a.fifth]);
+      expect(voicingsForChord(substitute).length).toBeGreaterThan(0);
+    },
+  );
+
+  it('dicocokkan per pitch class root + coreQuality', () => {
+    expect(colorSubstitutes(5, '')).toEqual(['maj7']); // F
+    expect(colorSubstitutes(11, 'm')).toEqual(['m7']); // Bm
+    expect(colorSubstitutes(1, 'm')).toEqual(['m7']); // C#m = Dbm
+    expect(colorSubstitutes(6, 'm')).toEqual(['m7']); // F#m = Gbm
+    expect(colorSubstitutes(5, 'm')).toEqual([]); // Fm tidak ada
+    expect(colorSubstitutes(0, '')).toEqual([]);
   });
 });

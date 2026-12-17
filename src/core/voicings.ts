@@ -219,3 +219,37 @@ export function voicingsForChord(text: string): Voicing[] {
   const chord = parseChord(text);
   return chord ? voicingsFor(chord.root, chord.quality, chord.bass) : [];
 }
+
+// ---------- Substitusi warna (04-DATA-VOICING.md, "COLOR_SUBS", dipakai di step 4) ----------
+
+export interface ColorSub {
+  /** Chord root + coreQuality, mis. "F". */
+  name: string;
+  /** Pengganti, mis. "Fmaj7". */
+  substitute: string;
+  root: PitchClass;
+  coreQuality: string;
+  /** Kualitas pengganti, mis. "maj7". */
+  quality: string;
+}
+
+const RAW_COLOR_SUBS: readonly (readonly [name: string, substitute: string])[] = [
+  ['F', 'Fmaj7'],
+  ['Bm', 'Bm7'],
+  ['C#m', 'C#m7'],
+  ['F#m', 'F#m7'],
+];
+
+function toColorSub([name, substitute]: readonly [string, string]): ColorSub {
+  const from = parseChord(name);
+  const to = parseChord(substitute);
+  if (!from || !to || from.root !== to.root) throw new Error(`COLOR_SUBS tidak valid: ${name} → ${substitute}`);
+  return { name, substitute, root: from.root, coreQuality: from.quality, quality: to.quality };
+}
+
+export const COLOR_SUBS: readonly ColorSub[] = RAW_COLOR_SUBS.map(toColorSub);
+
+/** Kualitas pengganti untuk root + coreQuality (dicocokkan per pitch class), urut tabel. */
+export function colorSubstitutes(root: PitchClass, coreQuality: string): string[] {
+  return COLOR_SUBS.filter((s) => s.root === root && s.coreQuality === coreQuality).map((s) => s.quality);
+}
