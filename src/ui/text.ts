@@ -29,3 +29,27 @@ export const EASY_LEVEL_LABELS: Readonly<Record<EasyLevel, string>> = {
   simple: 'Sederhana',
   easiest: 'Paling mudah',
 };
+
+/** Nama setlist untuk ditampilkan; kosong → "Setlist tanpa nama". */
+export function setlistName(setlist: { name: string }): string {
+  return setlist.name.trim() || 'Setlist tanpa nama';
+}
+
+export function songCountText(count: number): string {
+  return count === 0 ? 'Belum ada lagu' : `${count} lagu`;
+}
+
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+
+/** Tanggal lokal "YYYY-MM-DD" (bukan UTC, supaya tidak mundur sehari di WIB). */
+export function localDateString(date: Date): string {
+  return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+}
+
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+/** "2026-12-20" → "20 Des 2026". Format tetap (tidak bergantung data locale browser). */
+export function formatSetlistDate(value: string): string {
+  const [year, month, day] = value.split('-').map(Number);
+  return `${day} ${MONTHS_SHORT[month - 1] ?? ''} ${year}`;
+}
