@@ -518,3 +518,21 @@ textarea {
   flex-wrap: wrap;
   gap: var(--gap);
 }
+
+/* ---------- Pemberitahuan di dalam layar (mis. draft dipulihkan) ---------- */
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.notice p {
+  margin: 0;
+  font-size: 0.95rem;
+}
