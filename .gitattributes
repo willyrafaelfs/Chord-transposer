@@ -1,0 +1,13 @@
+# Normalisasi akhir baris: semua file teks disimpan dan di-checkout sebagai LF,
+# apa pun pengaturan core.autocrlf di komputer masing-masing.
+* text=auto eol=lf
+
+# File biner (ikon PWA, gambar, font) tidak boleh diubah akhir barisnya.
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.webp  binary
+*.ico   binary
+*.woff  binary
+*.woff2 binary
