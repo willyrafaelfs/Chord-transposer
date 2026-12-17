@@ -39,6 +39,11 @@
   box-sizing: border-box;
 }
 
+/* Atribut hidden selalu menang atas display dari kelas (mis. .btn { display: inline-flex }). */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
