@@ -4,11 +4,11 @@ import { h } from './ui/components/dom';
 import { navigate, startRouter } from './ui/router';
 import type { Route, Screen } from './ui/router';
 import { renderEditor } from './ui/screens/editor';
+import { renderLibrary } from './ui/screens/library';
 import { renderViewer } from './ui/screens/viewer';
 
 const routes: Route[] = [
-  // TODO (Fase 4): `#/` menjadi layar perpustakaan.
-  { pattern: '/', redirect: '/song/new' },
+  { pattern: '/', render: renderLibrary },
   { pattern: '/song/new', render: renderEditor },
   { pattern: '/song/:id', render: renderViewer },
 ];

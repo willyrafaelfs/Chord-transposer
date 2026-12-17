@@ -402,3 +402,119 @@ textarea {
 .toast.is-warning {
   border-color: var(--danger);
 }
+
+/* ---------- Perpustakaan ---------- */
+
+.topbar-stack {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 8px 12px 12px;
+  padding-top: max(8px, env(safe-area-inset-top));
+}
+
+.topbar-stack .topbar-title {
+  font-size: 1.3rem;
+  padding: 6px 0;
+}
+
+.search-input {
+  background: var(--bg);
+}
+
+.library-body {
+  padding-bottom: 96px; /* ruang untuk tombol + */
+}
+
+.song-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.song-row {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 1px solid var(--border);
+}
+
+.song-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 4px 10px 16px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+.song-row-main:active {
+  background: var(--surface);
+}
+
+.song-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.song-row-title,
+.song-row-artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.song-row-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.song-row-artist {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.song-row-key {
+  flex: none;
+  min-width: 2.5em;
+  color: var(--chord);
+  font-family: var(--font-song);
+  font-weight: 700;
+  text-align: right;
+}
+
+.song-row-menu {
+  flex: none;
+  align-self: center;
+  margin-right: 4px;
+  font-size: 1.3rem;
+}
+
+.fab {
+  position: fixed;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 2rem;
+  font-weight: 400;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
+}
+
+.message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
