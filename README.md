@@ -4,6 +4,20 @@ Aplikasi web (dipakai di HP) untuk mengganti kunci lagu gitar secara instan saat
 penyanyi, dengan **Mode Mudah** yang mengganti chord sulit dengan chord yang lebih mudah
 tapi tetap masuk dengan lagunya. Dimainkan **tanpa capo**.
 
+## Menjalankan
+
+Butuh Node.js (versi LTS terbaru).
+
+```bash
+npm install            # pasang dependency
+npm run dev            # server lokal di http://localhost:5173
+npm run dev -- --host  # buka dari HP di jaringan Wi-Fi yang sama
+npm test               # jalankan semua test sekali (Vitest)
+npm run test:watch     # test ulang otomatis saat file berubah
+npm run build          # build produksi ke dist/
+npm run preview        # coba hasil build secara lokal
+```
+
 ## Isi paket
 
 | File | Untuk apa |
