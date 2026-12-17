@@ -18,11 +18,11 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] Test A, B, C, D di `06-TEST-CASES.md` lulus
 
 ## Fase 2 — Parser & transposer lagu
-- [ ] `parser.ts`: deteksi format, klasifikasi token (chord/simbol/label/lainnya), deteksi baris chord
-- [ ] Konversi format inline → pasangan baris chord + lirik
-- [ ] `transposer.ts`: `transposeSong` + perataan kolom
-- [ ] Test E dan F lulus
-- [ ] `docs/contoh-lagu.txt` terbaca benar (cek manual lewat test snapshot)
+- [x] `parser.ts`: deteksi format, klasifikasi token (chord/simbol/label/lainnya), deteksi baris chord
+- [x] Konversi format inline → pasangan baris chord + lirik
+- [x] `transposer.ts`: `transposeSong` + perataan kolom
+- [x] Test E dan F lulus
+- [x] `docs/contoh-lagu.txt` terbaca benar (cek manual lewat test snapshot)
 
 ## Fase 3 — UI dasar (tanpa simpan)
 - [ ] Layar editor + tampilan lagu dengan tombol −½ / +½ dan dropdown kunci
