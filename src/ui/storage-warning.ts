@@ -7,7 +7,7 @@ const MESSAGES: Record<StoreWarning, string> = {
   unavailable: 'Penyimpanan perangkat tidak tersedia. Lagu hanya tersimpan sampai halaman ditutup.',
   'read-failed': 'Data tersimpan tidak bisa dibaca. Perubahan hanya tersimpan sampai halaman ditutup.',
   'write-failed': 'Gagal menyimpan ke perangkat (penyimpanan mungkin penuh). Perubahan belum tersimpan permanen.',
-  corrupt: 'Sebagian data tersimpan rusak. Salinannya sudah diamankan; lagu yang masih utuh tetap dipakai.',
+  corrupt: 'Ada data tersimpan yang rusak dan tidak bisa dibaca. Salinannya sudah diamankan di perangkat.',
   newer: 'Data dibuat oleh versi aplikasi yang lebih baru. Perubahan tidak disimpan supaya data itu aman.',
 };
 

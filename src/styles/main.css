@@ -536,3 +536,8 @@ textarea {
   margin: 0;
   font-size: 0.95rem;
 }
+
+.notice .btn {
+  flex: none;
+  white-space: nowrap;
+}

@@ -66,7 +66,7 @@ export function actionSheet(title: string, actions: readonly SheetAction[]): voi
       attrs: { value: String(index) },
     }),
   );
-  const cancel = h('button', { class: 'btn sheet-action', text: 'Batal', attrs: { value: '' } });
+  const cancel = h('button', { class: 'btn sheet-action', text: 'Batal', attrs: { value: '', autofocus: '' } });
   const dialog = h('dialog', { class: 'dialog sheet', attrs: { 'aria-label': title } }, [
     h('form', { class: 'dialog-box sheet-box', attrs: { method: 'dialog' } }, [
       h('p', { class: 'sheet-title', text: title }),
