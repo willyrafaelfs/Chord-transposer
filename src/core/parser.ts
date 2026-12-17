@@ -128,3 +128,15 @@ export function parseSong(text: string): ParsedSong {
     format === 'inline' ? rawLines.flatMap(parseInlineLine) : rawLines.map(parseAboveLine);
   return { format, lines };
 }
+
+/** Daftar chord unik di lagu (teks tanpa kurung), urut kemunculan. Label & simbol tidak ikut. */
+export function collectChords(lines: readonly ParsedLine[]): string[] {
+  const seen = new Set<string>();
+  for (const line of lines) {
+    if (line.kind !== 'chords') continue;
+    for (const token of line.tokens) {
+      if (token.chord) seen.add(splitTokenParens(token.text).core);
+    }
+  }
+  return [...seen];
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { classifyToken, detectFormat, parseSong, splitTokenParens } from '../src/core/parser';
+import { classifyToken, collectChords, detectFormat, parseSong, splitTokenParens } from '../src/core/parser';
 import type { ParsedLine } from '../src/core/parser';
 
 function firstLine(text: string): ParsedLine {
@@ -176,5 +176,20 @@ describe('parseSong — format inline', () => {
     const { lines } = parseSong('[C] [G] [Am]');
     expect(lines).toHaveLength(1);
     expect(lines[0].kind === 'chords' && lines[0].tokens.map((t) => t.col)).toEqual([0, 1, 2]);
+  });
+});
+
+describe('collectChords', () => {
+  it('chord unik urut kemunculan, tanpa kurung, label & simbol tidak ikut', () => {
+    const { lines } = parseSong('Intro: (C  G/B)  x2\nC  Am\nAku\n| Am . . . |');
+    expect(collectChords(lines)).toEqual(['C', 'G/B', 'Am']);
+  });
+
+  it('lagu tanpa chord → kosong', () => {
+    expect(collectChords(parseSong('Aku\n\nDia').lines)).toEqual([]);
+  });
+
+  it('format inline', () => {
+    expect(collectChords(parseSong('[C]Tuhan [G/B]baik [C]sekali').lines)).toEqual(['C', 'G/B']);
   });
 });
