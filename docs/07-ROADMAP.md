@@ -98,4 +98,4 @@ Spesifikasi: `09-TEMPEL-PINTAR.md` §7.
 - [x] `share_target` di `manifest.webmanifest` (GET)
 - [x] `share-target.ts`: `parseShareParams` + test L lulus
 - [x] Alur boot di `main.ts` (sebelum router), `replaceState`, dialog ganti draft
-- [ ] Deploy, lalu dicoba di HP: *Pilih semua → Bagikan → Chord Transposer* dan bagikan link saja
+- [x] Deploy, lalu dicoba di HP: *Pilih semua → Bagikan → Chord Transposer* dan bagikan link saja
