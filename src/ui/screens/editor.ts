@@ -1,6 +1,7 @@
 // Layar editor: tambah/edit lagu. Lihat docs/05-UI-UX.md §2.
 // Isian disimpan otomatis sebagai draft supaya tidak hilang kalau halaman tertutup tidak sengaja.
 import { MAJOR_KEY_NAMES, MINOR_KEY_NAMES } from '../../core/keys';
+import { cleanPastedSong } from '../../core/paste-cleaner';
 import { collectChords, parseSong } from '../../core/parser';
 import type { SongFormat } from '../../core/parser';
 import { getStore } from '../../store/store';
@@ -12,11 +13,15 @@ import { renderSong } from '../components/song-view';
 import { showToast } from '../components/toast';
 import { navigate, replacePath } from '../router';
 import type { RouteParams, Screen } from '../router';
+import { describeCleaning, planAutofill } from '../paste-fill';
+import { chordSearchUrl } from '../search-link';
 import { warnIfStorageProblem } from '../storage-warning';
 import { SAVE_FAILED_MESSAGE } from '../text';
 
 const DEBOUNCE_MS = 300;
 const LIBRARY_PATH = '/';
+const NO_CHORD_MESSAGE = 'Tidak ada chord yang terdeteksi.';
+const CLIPBOARD_FAILED_MESSAGE = 'Tidak bisa membaca clipboard. Tahan lama di kotak lagu lalu pilih Tempel.';
 
 const FORMAT_LABEL: Record<SongFormat, string> = {
   above: 'chord di atas lirik',
@@ -43,7 +48,14 @@ function keySelect(): HTMLSelectElement {
 }
 
 function sameInput(a: SongInput, b: SongInput): boolean {
-  return a.title === b.title && a.artist === b.artist && a.originalKey === b.originalKey && a.content === b.content;
+  return (
+    a.title === b.title &&
+    a.artist === b.artist &&
+    a.originalKey === b.originalKey &&
+    a.content === b.content &&
+    a.sourceUrl === b.sourceUrl &&
+    a.lastOffset === b.lastOffset
+  );
 }
 
 function notFound(): Screen {
@@ -63,7 +75,13 @@ export function renderEditor(params: RouteParams): Screen {
   if (songId !== null && !existing) return notFound();
 
   const baseline: SongInput = existing
-    ? { title: existing.title, artist: existing.artist ?? '', originalKey: existing.originalKey, content: existing.content }
+    ? {
+        title: existing.title,
+        artist: existing.artist ?? '',
+        originalKey: existing.originalKey,
+        content: existing.content,
+        sourceUrl: existing.sourceUrl,
+      }
     : EMPTY_SONG;
 
   const draft = store.getDraft();
@@ -94,19 +112,33 @@ export function renderEditor(params: RouteParams): Screen {
     },
   });
 
+  // Nilai yang tidak punya kolom isian sendiri.
+  let sourceUrl: string | undefined;
+  let lastOffset: number | undefined;
+  let capo: number | null = null;
+
   const fill = (values: SongInput): void => {
     titleInput.value = values.title;
     artistInput.value = values.artist;
     keyInput.value = values.originalKey;
     contentInput.value = values.content;
+    sourceUrl = values.sourceUrl;
+    lastOffset = values.lastOffset;
   };
   fill(initial);
+  capo = restored?.capo ?? null;
+
+  // Draft yang sudah punya kunci selain bawaan dianggap pilihan pengguna.
+  let keyTouched = restored !== null && restored.originalKey !== EMPTY_SONG.originalKey;
+  let keyFromText = false;
 
   const values = (): SongInput => ({
     title: titleInput.value,
     artist: artistInput.value,
     originalKey: keyInput.value,
     content: contentInput.value,
+    sourceUrl,
+    lastOffset,
   });
   const isDirty = (): boolean => !sameInput(values(), baseline);
 
@@ -127,8 +159,12 @@ export function renderEditor(params: RouteParams): Screen {
     const discard = h('button', { class: 'btn', text: 'Buang draft', attrs: { type: 'button' } });
     discard.addEventListener('click', () => {
       fill(baseline);
+      capo = null;
+      keyTouched = false;
+      resetHints();
       clearOwnDraft();
       draftNotice.remove();
+      renderExtras();
       refresh();
     });
     draftNotice.append(h('p', { text: 'Isian yang belum disimpan dipulihkan.' }), discard);
@@ -145,9 +181,186 @@ export function renderEditor(params: RouteParams): Screen {
 
   const flushDraft = (): void => {
     if (finished) return;
-    if (isDirty()) store.saveDraft({ songId, ...values() });
+    if (isDirty()) store.saveDraft({ songId, ...values(), ...(capo === null ? {} : { capo }) });
     else clearOwnDraft();
   };
+
+  // ---------- tempel pintar ----------
+
+  const button = (text: string, extraClass = ''): HTMLButtonElement =>
+    h('button', { class: `btn ${extraClass}`.trim(), text, attrs: { type: 'button' } });
+
+  const swapButton = button('⇄');
+  swapButton.setAttribute('aria-label', 'Tukar judul dan artis');
+  const pasteButton = button('📋 Tempel');
+  const searchLink = h('a', { class: 'btn', text: '🔍 Cari chord', attrs: { target: '_blank', rel: 'noopener' } });
+  const cleanButton = button('✨ Bersihkan');
+  const keyNote = h('div', { class: 'key-note', attrs: { 'aria-live': 'polite' } });
+  const cleanNotice = h('div', { class: 'notice', attrs: { role: 'status' } });
+  const capoNotice = h('div', { class: 'notice is-stacked' });
+  const sourceRow = h('p', { class: 'source-row' });
+  cleanNotice.hidden = true;
+
+  /** Label kunci dan baris "Teks dibersihkan" hanya berlaku sampai isinya diubah. */
+  function resetHints(): void {
+    keyFromText = false;
+    keyNote.replaceChildren();
+    cleanNotice.hidden = true;
+  }
+
+  function renderSearchLink(): void {
+    const url = chordSearchUrl(titleInput.value, artistInput.value);
+    if (url) searchLink.setAttribute('href', url);
+    else searchLink.removeAttribute('href');
+    searchLink.setAttribute('aria-disabled', String(url === null));
+  }
+
+  function renderCapo(): void {
+    capoNotice.hidden = capo === null;
+    if (capo === null) return;
+    const applied = lastOffset === capo;
+    const toggle = button(applied ? `✓ Nada disamakan (+${capo})` : `Samakan nadanya (+${capo})`);
+    toggle.setAttribute('aria-pressed', String(applied));
+    toggle.addEventListener('click', () => {
+      lastOffset = applied ? undefined : (capo ?? undefined);
+      renderCapo();
+      flushDraft();
+    });
+    capoNotice.replaceChildren(
+      h('p', {
+        text: `Sumber ini ditulis untuk capo ${capo}. Tanpa capo, bunyinya ${capo} semitone lebih rendah dari aslinya.`,
+      }),
+      toggle,
+    );
+  }
+
+  function renderSource(): void {
+    sourceRow.hidden = sourceUrl === undefined;
+    if (sourceUrl === undefined) return;
+    let domain = sourceUrl;
+    try {
+      domain = new URL(sourceUrl).hostname;
+    } catch {
+      // URL tidak bisa diurai: tampilkan apa adanya.
+    }
+    const remove = button('×', 'btn-ghost');
+    remove.setAttribute('aria-label', 'Hapus link sumber');
+    remove.addEventListener('click', () => {
+      sourceUrl = undefined;
+      renderSource();
+      flushDraft();
+    });
+    sourceRow.replaceChildren(
+      'Sumber: ',
+      h('a', { text: domain, attrs: { href: sourceUrl, target: '_blank', rel: 'noopener' } }),
+      remove,
+    );
+  }
+
+  function renderExtras(): void {
+    renderSearchLink();
+    renderCapo();
+    renderSource();
+    cleanButton.disabled = contentInput.value.trim() === '';
+  }
+
+  /** Setelah isi diubah oleh kode (event `input` tidak terpicu). */
+  function commit(): void {
+    window.clearTimeout(timer);
+    renderExtras();
+    refresh();
+    flushDraft();
+  }
+
+  function setKey(name: string, label: string): void {
+    keyInput.value = name;
+    keyNote.replaceChildren(h('span', { text: label }));
+  }
+
+  /** Bersihkan `raw`, taruh di kotak lagu, lalu isi field yang masih kosong. */
+  function applyCleaned(raw: string): void {
+    const result = cleanPastedSong(raw);
+    if (!result.ok) {
+      contentInput.value = raw;
+      resetHints();
+      showToast(NO_CHORD_MESSAGE, 'warning');
+      commit();
+      return;
+    }
+
+    const plan = planAutofill(result, {
+      title: titleInput.value,
+      artist: artistInput.value,
+      isNew: songId === null,
+      keyTouched,
+      keyFromText,
+    });
+    contentInput.value = result.content;
+    if (plan.title !== null) titleInput.value = plan.title;
+    if (plan.artist !== null) artistInput.value = plan.artist;
+    if (plan.key) {
+      setKey(plan.key.name, plan.key.label);
+      keyFromText = plan.key.fromText;
+    }
+    const suggestion = plan.suggestion;
+    if (suggestion) {
+      const use = button(`Pakai ${suggestion}`);
+      use.addEventListener('click', () => {
+        keyTouched = true;
+        setKey(suggestion, 'dipilih sendiri');
+        commit();
+      });
+      keyNote.append(h('span', { text: `Chord-nya lebih mirip ${suggestion}` }), use);
+    }
+    if (plan.capo !== null) capo = plan.capo;
+
+    cleanNotice.hidden = result.content === raw;
+    if (!cleanNotice.hidden) {
+      const undo = button('Batalkan');
+      undo.addEventListener('click', () => {
+        contentInput.value = raw;
+        cleanNotice.hidden = true;
+        commit();
+      });
+      cleanNotice.replaceChildren(h('p', { text: describeCleaning(result) }), undo);
+    }
+    commit();
+  }
+
+  contentInput.addEventListener('paste', (event) => {
+    if (contentInput.value.trim() !== '') return; // kotak sudah berisi: tempel biasa
+    const text = event.clipboardData?.getData('text/plain');
+    if (!text) return;
+    event.preventDefault();
+    applyCleaned(text);
+  });
+
+  pasteButton.addEventListener('click', () => {
+    void (async () => {
+      let text: string;
+      try {
+        text = await navigator.clipboard.readText();
+      } catch {
+        showToast(CLIPBOARD_FAILED_MESSAGE, 'warning'); // ditolak atau tidak didukung
+        return;
+      }
+      if (!text) return;
+      if (contentInput.value.trim() === '') {
+        applyCleaned(text);
+      } else {
+        contentInput.setRangeText(text, contentInput.selectionStart, contentInput.selectionEnd, 'end');
+        cleanNotice.hidden = true;
+        commit();
+      }
+    })();
+  });
+
+  cleanButton.addEventListener('click', () => applyCleaned(contentInput.value));
+
+  swapButton.addEventListener('click', () => {
+    [titleInput.value, artistInput.value] = [artistInput.value, titleInput.value];
+    commit();
+  });
 
   // ---------- info format & pratinjau ----------
 
@@ -181,6 +394,7 @@ export function renderEditor(params: RouteParams): Screen {
   let timer: number | undefined;
   const onEdit = (): void => {
     updateSaveButton();
+    renderExtras();
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
       refresh();
@@ -189,7 +403,16 @@ export function renderEditor(params: RouteParams): Screen {
   };
 
   for (const input of [titleInput, artistInput, contentInput]) input.addEventListener('input', onEdit);
-  keyInput.addEventListener('change', onEdit);
+  // Batalkan sesudah diketik ulang akan membuang ketikan: sembunyikan.
+  contentInput.addEventListener('input', () => {
+    cleanNotice.hidden = true;
+  });
+  keyInput.addEventListener('change', () => {
+    keyTouched = true;
+    keyFromText = false;
+    keyNote.replaceChildren();
+    onEdit();
+  });
 
   // Simpan draft segera kalau halaman ditutup/disembunyikan (pindah aplikasi, layar mati).
   const onHide = (): void => {
@@ -247,6 +470,7 @@ export function renderEditor(params: RouteParams): Screen {
     });
   });
 
+  renderExtras();
   refresh();
 
   const element = h('div', { class: 'screen' }, [
@@ -258,11 +482,16 @@ export function renderEditor(params: RouteParams): Screen {
     h('main', { class: 'screen-body' }, [
       h('form', { class: 'editor-form', attrs: { novalidate: '' } }, [
         ...(restored ? [draftNotice] : []),
-        field('Judul', titleInput),
+        h('div', { class: 'title-row' }, [field('Judul', titleInput), swapButton]),
         field('Artis', artistInput),
         field('Kunci asli', keyInput),
+        keyNote,
+        capoNotice,
+        h('div', { class: 'paste-actions' }, [pasteButton, searchLink, cleanButton]),
         field('Lirik + chord', contentInput),
+        cleanNotice,
         status,
+        sourceRow,
         h('div', {}, [previewButton]),
         preview,
       ]),

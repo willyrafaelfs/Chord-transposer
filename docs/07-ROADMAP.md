@@ -86,12 +86,12 @@ Spesifikasi: `09-TEMPEL-PINTAR.md` §1–5.
 
 ## Fase 13 — Tempel pintar di editor + Cari chord
 Spesifikasi: `09-TEMPEL-PINTAR.md` §6.
-- [ ] Tempel ke kotak kosong → dibersihkan + baris info dengan Batalkan
-- [ ] Tombol Tempel (clipboard), Bersihkan, ⇄ judul–artis
-- [ ] Isi otomatis judul/artis/kunci + label "dari teks" / "ditebak · yakin/kurang yakin"
-- [ ] Peringatan capo sumber + tombol samakan nada (hanya `lastOffset`)
-- [ ] `search-link.ts` + tombol Cari chord, test M lulus
-- [ ] `sourceUrl` di skema, editor, export/import; test N lulus
+- [x] Tempel ke kotak kosong → dibersihkan + baris info dengan Batalkan
+- [x] Tombol Tempel (clipboard), Bersihkan, ⇄ judul–artis
+- [x] Isi otomatis judul/artis/kunci + label "dari teks" / "ditebak · yakin/kurang yakin"
+- [x] Peringatan capo sumber + tombol samakan nada (hanya `lastOffset`)
+- [x] `search-link.ts` + tombol Cari chord, test M lulus
+- [x] `sourceUrl` di skema, editor, export/import; test N lulus
 
 ## Fase 14 — Bagikan dari Android
 Spesifikasi: `09-TEMPEL-PINTAR.md` §7.
