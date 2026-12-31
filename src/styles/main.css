@@ -1,23 +1,23 @@
 /* Gaya global: "kaca tenang" (docs/05-UI-UX.md). Mobile-first (acuan 360px).
    Blur hanya di bar, dok, dan dialog; area lirik dibuat pekat supaya terbaca di panggung redup. */
 :root {
-  --bg: #0b0e19;
-  --glow-warm: rgb(255 166 43 / 0.2);
-  --glow-cool: rgb(72 110 255 / 0.28);
-  --glow-teal: rgb(32 190 200 / 0.16);
-  --surface: rgb(255 255 255 / 0.06);
+  --bg: #0c0e13;
+  --glow-warm: rgb(190 200 225 / 0.22);
+  --glow-cool: rgb(120 145 190 / 0.34);
+  --glow-teal: rgb(90 110 150 / 0.28);
+  --surface: rgb(255 255 255 / 0.07);
   --surface-2: rgb(255 255 255 / 0.1);
-  --border: rgb(255 255 255 / 0.13);
-  --shine: rgb(255 255 255 / 0.14);
-  --bar: rgb(22 27 46 / 0.62);
-  --panel: rgb(28 33 54 / 0.86);
-  --reading: rgb(6 8 15 / 0.66);
+  --border: rgb(255 255 255 / 0.2);
+  --shine: rgb(255 255 255 / 0.28);
+  --bar: rgb(24 30 54 / 0.42);
+  --panel: rgb(30 36 62 / 0.68);
+  --reading: rgb(6 8 15 / 0.56);
   --option-bg: #1c2136;
   --shadow: rgb(0 0 0 / 0.4);
   --text: #f4f5f8;
-  --muted: #a3abc0;
+  --muted: #c3cadc;
   --chord: #ffb43a;
-  --accent: #6fd0ff;
+  --accent: #abc4f0;
   --on-accent: #04121f;
   --danger: #ff7b7b;
   
@@ -28,33 +28,51 @@
   --gap: 8px;
   --radius: 14px;
   --radius-lg: 22px;
-  --blur: blur(18px) saturate(160%);
+  --blur: blur(14px) saturate(190%);
+  /* Optik kaca: bibir yang menangkap cahaya, pantulan, dan ketebalan. */
+  --rim-bright: rgb(255 255 255 / 0.6);
+  --rim-dim: rgb(255 255 255 / 0.08);
+  --depth: rgb(0 0 0 / 0.45);
+  --gloss: rgb(255 255 255 / 0.13);
+  --sheen:
+    linear-gradient(180deg, var(--gloss), transparent 46%),
+    linear-gradient(115deg, transparent 32%, var(--gloss) 44%, transparent 56%);
+  --rim: linear-gradient(135deg, var(--rim-bright), var(--rim-dim) 32%, var(--rim-dim) 68%, var(--rim-bright));
+  --glass-edge: inset 0 1px 1px var(--rim-bright), inset 0 -12px 18px -14px var(--depth), inset 0 0 14px var(--rim-dim);
+  /* Tinggi bar atas & dok bawah: isi layar digulir di baliknya. */
+  --top-h: max(57px, calc(env(safe-area-inset-top) + 53px));
+  --dock-h: calc(128px + max(8px, env(safe-area-inset-bottom)));
+  --library-top-h: calc(max(8px, env(safe-area-inset-top)) + 117px);
   
   color-scheme: dark;
 }
 
 [data-theme='light'] {
-  --bg: #edf0f8;
-  --glow-warm: rgb(255 170 60 / 0.3);
-  --glow-cool: rgb(90 130 255 / 0.24);
-  --glow-teal: rgb(40 190 190 / 0.18);
-  --surface: rgb(255 255 255 / 0.62);
-  --surface-2: rgb(255 255 255 / 0.82);
-  --border: rgb(30 40 80 / 0.14);
+  --bg: #dde4ef;
+  --glow-warm: rgb(125 150 200 / 0.48);
+  --glow-cool: rgb(70 105 170 / 0.5);
+  --glow-teal: rgb(45 85 140 / 0.36);
+  --surface: rgb(255 255 255 / 0.4);
+  --surface-2: rgb(255 255 255 / 0.62);
+  --border: rgb(30 58 110 / 0.16);
   --shine: rgb(255 255 255 / 0.9);
-  --bar: rgb(255 255 255 / 0.6);
-  --panel: rgb(250 251 255 / 0.9);
-  --reading: rgb(255 255 255 / 0.86);
+  --bar: rgb(255 255 255 / 0.36);
+  --panel: rgb(250 251 255 / 0.74);
+  --reading: rgb(255 255 255 / 0.8);
   --option-bg: #ffffff;
-  --shadow: rgb(30 40 90 / 0.16);
+  --shadow: rgb(30 58 110 / 0.24);
   --text: #10131c;
-  --muted: #4d556a;
+  --muted: #3a4257;
   --chord: #b23c07;
-  --accent: #035f92;
+  --accent: #1e3a6e;
   --on-accent: #ffffff;
   --danger: #b91c1c;
   
   color-scheme: light;
+  --rim-bright: rgb(255 255 255 / 1);
+  --rim-dim: rgb(255 255 255 / 0.25);
+  --depth: rgb(30 58 110 / 0.2);
+  --gloss: rgb(255 255 255 / 0.55);
 }
 
 *,
@@ -84,9 +102,11 @@ body {
 
 body {
   background:
-    radial-gradient(120% 60% at 100% 0%, var(--glow-warm), transparent 60%),
-    radial-gradient(110% 70% at 0% 45%, var(--glow-cool), transparent 65%),
-    radial-gradient(100% 55% at 80% 100%, var(--glow-teal), transparent 65%),
+    radial-gradient(circle at 92% 7%, var(--glow-warm) 0 70px, transparent 190px),
+    radial-gradient(circle at 4% 30%, var(--glow-cool) 0 100px, transparent 260px),
+    radial-gradient(circle at 96% 66%, var(--glow-cool) 0 40px, transparent 170px),
+    radial-gradient(circle at 16% 93%, var(--glow-warm) 0 45px, transparent 150px),
+    radial-gradient(circle at 82% 97%, var(--glow-teal) 0 70px, transparent 220px),
     var(--bg);
 }
 
@@ -164,6 +184,7 @@ textarea {
   box-shadow: 0 6px 18px var(--shadow);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
+  background-image: var(--sheen);
 }
 
 .topbar-title {
@@ -198,6 +219,7 @@ textarea {
   box-shadow: inset 0 1px 0 var(--shine), 0 10px 28px var(--shadow);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
+  background-image: var(--sheen);
 }
 
 /* ---------- Tombol & input ---------- */
@@ -528,6 +550,7 @@ button.song-chord:active {
   box-shadow: inset 0 1px 0 var(--shine), 0 20px 48px var(--shadow);
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
+  background-image: var(--sheen);
 }
 
 .dialog::backdrop {
@@ -684,6 +707,9 @@ button.song-chord:active {
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: inset 0 1px 0 var(--shine), 0 10px 26px var(--shadow);
+  background-image: var(--sheen);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
 
 .song-row {
@@ -1280,6 +1306,30 @@ button.song-chord:active {
   background: var(--reading);
 }
 
+/* Bar dan dok melayang di atas isi yang digulir, supaya isinya terlihat tembus di balik kaca. */
+.topbar,
+.controls {
+  position: relative;
+  z-index: 2;
+}
+
+.viewer > .screen-body {
+  margin-block: calc(-1 * var(--top-h)) calc(-1 * var(--dock-h));
+  padding-block: var(--top-h) var(--dock-h);
+  scroll-padding-block: var(--top-h) var(--dock-h);
+}
+
+/* Mode panggung: bar tersembunyi, jadi tidak perlu ruang di baliknya. */
+.viewer.is-immersive > .screen-body {
+  margin-block: 0;
+  padding-block: 0;
+}
+
+.library-body {
+  margin-top: calc(-1 * var(--library-top-h));
+  padding-top: var(--library-top-h);
+}
+
 /* Tanpa dukungan blur, atau pengguna minta transparansi dikurangi: panel dibuat pekat. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root {
@@ -1294,4 +1344,63 @@ button.song-chord:active {
     --bar: var(--option-bg);
     --panel: var(--option-bg);
   }
+}
+
+/* ---------- Optik kaca ---------- */
+
+.controls,
+.song-list,
+.dialog {
+  box-shadow: var(--glass-edge), 0 14px 34px var(--shadow);
+}
+
+.topbar {
+  box-shadow: var(--glass-edge), 0 8px 22px var(--shadow);
+}
+
+.song-list {
+  position: relative;
+}
+
+/* Bibir kaca: garis tepi bergradasi (terang di kiri atas & kanan bawah). */
+.controls::before,
+.song-list::before,
+.dialog::before,
+.fab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  background: var(--rim);
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
+/* Tombol dan isian seperti keping kaca. */
+.btn:not(.btn-ghost),
+.select {
+  background-image: linear-gradient(180deg, var(--gloss), transparent 55%);
+  box-shadow: inset 0 1px 1px var(--rim-bright), inset 0 -8px 12px -10px var(--depth), 0 3px 10px var(--shadow);
+}
+
+.btn-primary:not(.btn-ghost) {
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.4), transparent 52%),
+    linear-gradient(180deg, var(--accent), var(--accent));
+}
+
+.input,
+.textarea {
+  box-shadow: inset 0 2px 8px var(--shadow), inset 0 -1px 0 var(--rim-bright);
+}
+
+.btn:active {
+  box-shadow: inset 0 3px 10px var(--depth);
 }

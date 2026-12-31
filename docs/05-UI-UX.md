@@ -13,8 +13,10 @@
 
 Tema **"kaca tenang"**. Nilai persisnya ada di variabel CSS di `src/styles/main.css`.
 
-- Latar: biru malam (`#0b0e19`; terang `#edf0f8`) dengan semburat ambar, biru, dan toska.
-- Panel kaca (tembus + blur) hanya di bar atas, dok kontrol bawah, dialog, dan toast.
+- Gelap "perak malam" (`#0c0e13`, biru keperakan); terang "biru baja" (`#dde4ef`).
+- Kaca bukan hanya blur: bibir bergradasi, pantulan, dan bayangan ketebalan.
+- Panel kaca (tembus + blur): bar atas, dok kontrol bawah, daftar lagu, dialog, dan toast.
+- Lirik dan daftar lagu digulir di balik bar, supaya kacanya terlihat.
 - Area lagu dibuat pekat: kontras chord (`#ffb43a`; terang `#b23c07`) lebih penting daripada efek.
 - Ciri khas: kunci lagu di daftar tampil dalam bentuk pick gitar.
 - Ikon berupa SVG garis (`src/ui/components/icons.ts`), tanpa emoji.
