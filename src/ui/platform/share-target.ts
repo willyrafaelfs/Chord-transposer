@@ -16,7 +16,8 @@ export interface SharePlan {
   draft: 'apply' | 'ask' | 'keep';
 }
 
-const URL_LINE_RE = /^https?:\/\/\S+$/i;
+/** Link di akhir baris: sendirian, atau sesudah judul halaman. */
+const TRAILING_URL_RE = /(?:^|\s)(https?:\/\/\S+)$/i;
 
 export function parseShareParams(search: string): SharedContent | null {
   const params = new URLSearchParams(search);
@@ -29,9 +30,10 @@ export function parseShareParams(search: string): SharedContent | null {
   const lines = text.split(/\r\n?|\n/);
   let last = lines.length - 1;
   while (last >= 0 && lines[last].trim() === '') last--;
-  if (last >= 0 && URL_LINE_RE.test(lines[last].trim())) {
-    url ||= lines[last].trim();
-    lines.splice(last, 1);
+  const link = last >= 0 ? TRAILING_URL_RE.exec(lines[last].trimEnd()) : null;
+  if (link) {
+    url ||= link[1];
+    lines[last] = lines[last].trimEnd().slice(0, link.index);
   }
 
   // Spasi di awal baris pertama adalah posisi chord: hanya baris kosong yang dibuang.

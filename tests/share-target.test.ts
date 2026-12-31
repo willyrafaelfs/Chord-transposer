@@ -31,6 +31,8 @@ describe('parseShareParams (kasus L)', () => {
     ['teks saja', search(undefined, 'C  G\nLirik lagu ini'), { title: '', text: 'C  G\nLirik lagu ini' }],
     ['url terpisah menang', search(undefined, 'https://contoh.com/a', 'https://contoh.com/b'),
       { title: '', text: '', url: 'https://contoh.com/b' }],
+    ['link di ujung baris judul', search(undefined, `Chord Lagu Pagi ${PAGE}`),
+      { title: '', text: 'Chord Lagu Pagi', url: PAGE }],
     ['bukan https', search(undefined, undefined, 'http://contoh.com/lagu'), { title: '', text: '' }],
     ['spasi awal baris pertama tetap', search(undefined, '\n   C   G\nLirik lagu ini\n'),
       { title: '', text: '   C   G\nLirik lagu ini' }],
