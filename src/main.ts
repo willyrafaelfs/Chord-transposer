@@ -10,6 +10,7 @@ import { renderSetlistPlay } from './ui/screens/setlist-play';
 import { renderSetlistEditor, renderSetlists } from './ui/screens/setlists';
 import { renderViewer } from './ui/screens/viewer';
 import { registerServiceWorker } from './ui/platform/service-worker';
+import { consumeShare } from './ui/platform/share-target';
 import { warnIfStorageProblem } from './ui/storage-warning';
 import { applyTheme } from './ui/theme';
 import { getStore } from './store/store';
@@ -40,6 +41,7 @@ function notFound(): Screen {
 const app = document.querySelector<HTMLDivElement>('#app');
 if (app) {
   applyTheme(getStore().getSettings().theme);
+  consumeShare();
   startRouter(app, routes, notFound);
   warnIfStorageProblem();
   registerServiceWorker();

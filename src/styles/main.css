@@ -1103,6 +1103,11 @@ button.song-chord:active {
   align-items: stretch;
 }
 
+.notice .btn {
+  text-decoration: none;
+  color: var(--text);
+}
+
 .title-row {
   display: flex;
   align-items: flex-end;

@@ -2,6 +2,7 @@
 // Isian disimpan otomatis sebagai draft supaya tidak hilang kalau halaman tertutup tidak sengaja.
 import { MAJOR_KEY_NAMES, MINOR_KEY_NAMES } from '../../core/keys';
 import { cleanPastedSong } from '../../core/paste-cleaner';
+import { extractTitleArtist } from '../../core/song-meta';
 import { collectChords, parseSong } from '../../core/parser';
 import type { SongFormat } from '../../core/parser';
 import { getStore } from '../../store/store';
@@ -14,12 +15,17 @@ import { showToast } from '../components/toast';
 import { navigate, replacePath } from '../router';
 import type { RouteParams, Screen } from '../router';
 import { describeCleaning, planAutofill } from '../paste-fill';
+import { planShare, takePendingShare } from '../platform/share-target';
+import type { SharedContent } from '../platform/share-target';
 import { chordSearchUrl } from '../search-link';
 import { warnIfStorageProblem } from '../storage-warning';
 import { SAVE_FAILED_MESSAGE } from '../text';
 
 const DEBOUNCE_MS = 300;
 const LIBRARY_PATH = '/';
+const LINK_ONLY_MESSAGE =
+  'Yang terkirim hanya link. Buka halamannya, pilih semua teks lagu, lalu Bagikan lagi ke Chord Transposer.';
+const NO_SHARE_MESSAGE = 'Tidak ada teks yang bisa dipakai.';
 const NO_CHORD_MESSAGE = 'Tidak ada chord yang terdeteksi.';
 const CLIPBOARD_FAILED_MESSAGE = 'Tidak bisa membaca clipboard. Tahan lama di kotak lagu lalu pilih Tempel.';
 
@@ -199,6 +205,8 @@ export function renderEditor(params: RouteParams): Screen {
   const cleanNotice = h('div', { class: 'notice', attrs: { role: 'status' } });
   const capoNotice = h('div', { class: 'notice is-stacked' });
   const sourceRow = h('p', { class: 'source-row' });
+  const linkNotice = h('div', { class: 'notice is-stacked', attrs: { role: 'status' } });
+  linkNotice.hidden = true;
   cleanNotice.hidden = true;
 
   /** Label kunci dan baris "Teks dibersihkan" hanya berlaku sampai isinya diubah. */
@@ -362,6 +370,62 @@ export function renderEditor(params: RouteParams): Screen {
     commit();
   });
 
+  // ---------- kiriman dari menu Bagikan ----------
+
+  /** Kosongkan isian (draft lama dibuang atas persetujuan pengguna). */
+  function resetForm(): void {
+    fill(baseline);
+    capo = null;
+    keyTouched = false;
+    resetHints();
+    draftNotice.remove();
+  }
+
+  /** Judul & artis dari judul halaman, hanya untuk field yang masih kosong. */
+  function fillFromPageTitle(title: string): void {
+    const found = extractTitleArtist([title]);
+    if (!found) return;
+    if (titleInput.value.trim() === '') titleInput.value = found.title;
+    if (artistInput.value.trim() === '') artistInput.value = found.artist;
+  }
+
+  function applyShare(shared: SharedContent, kind: 'song' | 'link' | 'empty'): void {
+    if (shared.url) sourceUrl = shared.url;
+    if (kind === 'song') applyCleaned(shared.text);
+    if (kind === 'link' && shared.url) {
+      linkNotice.hidden = false;
+      linkNotice.replaceChildren(
+        h('p', { text: LINK_ONLY_MESSAGE }),
+        h('a', { class: 'btn', text: 'Buka halaman', attrs: { href: shared.url, target: '_blank', rel: 'noopener' } }),
+      );
+    }
+    if (kind === 'empty') showToast(NO_SHARE_MESSAGE, 'warning');
+    else fillFromPageTitle(shared.title);
+    commit();
+  }
+
+  function receiveShare(): void {
+    const shared = songId === null ? takePendingShare() : null;
+    if (!shared) return;
+    const plan = planShare(shared, restored?.content ?? '');
+    if (plan.draft === 'apply') {
+      applyShare(shared, plan.kind);
+    } else if (plan.draft === 'keep') {
+      if (plan.kind === 'empty') showToast(NO_SHARE_MESSAGE, 'warning');
+    } else {
+      void confirmDialog({
+        title: 'Ganti draft?',
+        message: 'Ada lagu baru yang belum disimpan. Ganti dengan yang dibagikan?',
+        confirmText: 'Ganti',
+        cancelText: 'Batal',
+      }).then((ok) => {
+        if (!ok) return;
+        resetForm();
+        applyShare(shared, plan.kind);
+      });
+    }
+  }
+
   // ---------- info format & pratinjau ----------
 
   /** Status tombol Simpan diperbarui langsung (tanpa debounce) supaya bisa langsung diketuk. */
@@ -472,6 +536,7 @@ export function renderEditor(params: RouteParams): Screen {
 
   renderExtras();
   refresh();
+  receiveShare();
 
   const element = h('div', { class: 'screen' }, [
     h('header', { class: 'topbar' }, [
@@ -482,6 +547,7 @@ export function renderEditor(params: RouteParams): Screen {
     h('main', { class: 'screen-body' }, [
       h('form', { class: 'editor-form', attrs: { novalidate: '' } }, [
         ...(restored ? [draftNotice] : []),
+        linkNotice,
         h('div', { class: 'title-row' }, [field('Judul', titleInput), swapButton]),
         field('Artis', artistInput),
         field('Kunci asli', keyInput),
