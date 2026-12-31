@@ -5,7 +5,15 @@ import { createId } from './id';
 import { normalizeOffset, parseKey } from '../core/keys';
 import type { KeyName } from '../core/keys';
 import type { EasyLevel } from '../core/simplifier';
-import { emptyData, isLocalDate, mergeData, mergeSettings, normalizeDraft, normalizeStoredData } from './schema';
+import {
+  emptyData,
+  isLocalDate,
+  mergeData,
+  mergeSettings,
+  normalizeDraft,
+  normalizeSourceUrl,
+  normalizeStoredData,
+} from './schema';
 import type { EditorDraft, MergeSummary, NormalizeResult, Setlist, Settings, Song, StoredData } from './schema';
 
 export const STORAGE_KEY = 'chord-transposer:v1';
@@ -31,6 +39,10 @@ export interface SongInput {
   originalKey: KeyName;
   /** Teks asli; disimpan persis apa adanya. */
   content: string;
+  /** Tidak diisi = lagu tanpa link sumber. */
+  sourceUrl?: string;
+  /** Tidak diisi = kunci terakhir dipakai tidak diubah. */
+  lastOffset?: number;
 }
 
 export type DraftInput = Omit<EditorDraft, 'savedAt'>;
@@ -220,6 +232,10 @@ export function createStore(options: StoreOptions): Store {
     const artist = input.artist.trim();
     if (artist) song.artist = artist;
     else delete song.artist;
+    const sourceUrl = normalizeSourceUrl(input.sourceUrl);
+    if (sourceUrl) song.sourceUrl = sourceUrl;
+    else delete song.sourceUrl;
+    if (input.lastOffset !== undefined) song.lastOffset = normalizeOffset(input.lastOffset);
   };
 
   return {

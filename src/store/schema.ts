@@ -22,6 +22,8 @@ export interface Song {
   updatedAt: number;
   /** Terakhir dibuka; urutan perpustakaan. */
   lastOpenedAt: number;
+  /** Link sumber: hanya `https://`, ≤ 2048 karakter. */
+  sourceUrl?: string;
 }
 
 export interface SetlistItem {
@@ -64,6 +66,11 @@ export interface EditorDraft {
   originalKey: KeyName;
   content: string;
   savedAt: number;
+  sourceUrl?: string;
+  /** Offset yang dipasang saat disimpan (tombol "Samakan nadanya"). */
+  lastOffset?: number;
+  /** Capo yang ditulis sumber, supaya pemberitahuannya tidak hilang. */
+  capo?: number;
 }
 
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
@@ -119,6 +126,15 @@ function keyName(value: unknown): KeyName {
   return (typeof value === 'string' ? parseKey(value)?.name : undefined) ?? 'C';
 }
 
+const MAX_SOURCE_URL = 2048;
+
+/** Link sumber yang boleh disimpan, tanpa fragmen sorotan Chrome. `undefined` kalau tidak sah. */
+export function normalizeSourceUrl(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const url = value.replace(/#:~:.*$/, '');
+  return url.startsWith('https://') && url.length <= MAX_SOURCE_URL ? url : undefined;
+}
+
 // ---------- normalisasi per jenis ----------
 
 function normalizeSong(raw: unknown): Song | null {
@@ -139,6 +155,8 @@ function normalizeSong(raw: unknown): Song | null {
     lastOpenedAt: num(raw.lastOpenedAt, updatedAt),
   };
   if (typeof raw.artist === 'string' && raw.artist !== '') song.artist = raw.artist;
+  const sourceUrl = normalizeSourceUrl(raw.sourceUrl);
+  if (sourceUrl) song.sourceUrl = sourceUrl;
   return song;
 }
 
@@ -257,7 +275,16 @@ export function normalizeDraft(raw: unknown): EditorDraft | null {
   if (songId !== null && typeof songId !== 'string') return null;
   if (typeof title !== 'string' || typeof artist !== 'string' || typeof content !== 'string') return null;
   if (typeof originalKey !== 'string') return null;
-  return { songId, title, artist, originalKey: keyName(originalKey), content, savedAt: num(savedAt, 0) };
+  const draft: EditorDraft = {
+    songId, title, artist, originalKey: keyName(originalKey), content, savedAt: num(savedAt, 0),
+  };
+  const sourceUrl = normalizeSourceUrl(raw.sourceUrl);
+  if (sourceUrl) draft.sourceUrl = sourceUrl;
+  if (typeof raw.lastOffset === 'number' && Number.isFinite(raw.lastOffset)) {
+    draft.lastOffset = normalizeOffset(Math.trunc(raw.lastOffset));
+  }
+  if (typeof raw.capo === 'number' && Number.isInteger(raw.capo) && raw.capo > 0) draft.capo = raw.capo;
+  return draft;
 }
 
 // ---------- import: gabung per id ----------

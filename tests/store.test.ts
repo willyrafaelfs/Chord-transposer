@@ -547,3 +547,31 @@ describe('export & import', () => {
     expect(again.getSettings()).toMatchObject({ theme: 'light', fontSize: 18 });
   });
 });
+
+describe('sourceUrl & lastOffset dari editor', () => {
+  it('disimpan saat membuat lagu dan ikut export/import', () => {
+    const store = makeStore();
+    const song = store.createSong({ ...input, sourceUrl: 'https://contoh.com/lagu', lastOffset: 7 });
+    expect(song.sourceUrl).toBe('https://contoh.com/lagu');
+    expect(song.lastOffset).toBe(-5);
+
+    const target = makeStore(new FakeStorage());
+    const preview = target.previewImport(store.exportData());
+    if (!preview.ok) throw new Error('import gagal');
+    target.importData(preview.data);
+    expect(target.getSong(song.id)?.sourceUrl).toBe('https://contoh.com/lagu');
+  });
+
+  it('update tanpa sourceUrl menghapusnya; tanpa lastOffset tidak mengubahnya', () => {
+    const store = makeStore();
+    const song = store.createSong({ ...input, sourceUrl: 'https://contoh.com/lagu', lastOffset: 2 });
+    const updated = store.updateSong(song.id, input);
+    expect(updated && 'sourceUrl' in updated).toBe(false);
+    expect(updated?.lastOffset).toBe(2);
+  });
+
+  it('link bukan https tidak disimpan', () => {
+    const song = makeStore().createSong({ ...input, sourceUrl: 'http://contoh.com' });
+    expect('sourceUrl' in song).toBe(false);
+  });
+});

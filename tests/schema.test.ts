@@ -269,3 +269,39 @@ describe('mergeData (import, gabung per id)', () => {
     expect([current, incoming]).toEqual(before);
   });
 });
+
+describe('sourceUrl (kasus N)', () => {
+  const load = (sourceUrl: unknown): Song => {
+    const result = normalizeStoredData({ ...emptyData(), songs: [{ ...song, sourceUrl }] });
+    if (!result.ok) throw new Error('data tidak terbaca');
+    return result.data.songs[0];
+  };
+
+  it('https dipertahankan, tanpa fragmen sorotan Chrome', () => {
+    expect(load('https://contoh.com/lagu').sourceUrl).toBe('https://contoh.com/lagu');
+    expect(load('https://contoh.com/lagu#:~:text=Lirik').sourceUrl).toBe('https://contoh.com/lagu');
+  });
+
+  it.each([
+    ['http', 'http://contoh.com/lagu'],
+    ['javascript', 'javascript:alert(1)'],
+    ['terlalu panjang', `https://${'a'.repeat(2100)}`],
+    ['bukan string', 7],
+    ['tidak ada (data lama)', undefined],
+  ])('dibuang: %s', (_name, value) => {
+    const loaded = load(value);
+    expect(loaded.id).toBe(song.id);
+    expect('sourceUrl' in loaded).toBe(false);
+  });
+
+  it('draft menyimpan sourceUrl, lastOffset, dan capo', () => {
+    const draft = {
+      songId: null, title: '', artist: '', originalKey: 'C', content: 'C', savedAt: 1,
+      sourceUrl: 'https://contoh.com/lagu', lastOffset: 2, capo: 2,
+    };
+    expect(normalizeDraft(draft)).toEqual(draft);
+    expect(normalizeDraft({ ...draft, sourceUrl: 'x', lastOffset: 'y', capo: 0 })).toEqual({
+      songId: null, title: '', artist: '', originalKey: 'C', content: 'C', savedAt: 1,
+    });
+  });
+});
