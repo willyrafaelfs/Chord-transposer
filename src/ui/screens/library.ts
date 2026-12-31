@@ -1,4 +1,5 @@
 // Layar perpustakaan: daftar lagu + cari. Lihat docs/05-UI-UX.md §1.
+import { icon } from '../components/icons';
 import type { Song } from '../../store/schema';
 import { getStore } from '../../store/store';
 import { actionSheet, confirmDialog } from '../components/dialog';
@@ -51,9 +52,8 @@ function songRow(song: Song, onDeleted: () => void): HTMLElement {
 
   const menu = h('button', {
     class: 'btn btn-ghost song-row-menu',
-    text: '⋮',
     attrs: { type: 'button', 'aria-label': `Menu untuk ${title}` },
-  });
+  }, [icon('more')]);
   menu.addEventListener('click', () => openSongMenu(song, onDeleted));
 
   return h('li', { class: 'song-row' }, [main, menu]);
@@ -112,22 +112,19 @@ export function renderLibrary(): Screen {
 
   const addButton = h('button', {
     class: 'btn btn-primary fab',
-    text: '+',
     attrs: { type: 'button', 'aria-label': 'Tambah lagu' },
-  });
+  }, [icon('plus')]);
   addButton.addEventListener('click', () => navigate('/song/new'));
 
   const settingsButton = h('button', {
     class: 'btn btn-ghost',
-    text: '⚙',
     attrs: { type: 'button', 'aria-label': 'Pengaturan' },
-  });
+  }, [icon('settings')]);
   settingsButton.addEventListener('click', () => navigate('/settings'));
   const setlistButton = h('button', {
     class: 'btn btn-ghost',
-    text: '☰',
     attrs: { type: 'button', 'aria-label': 'Setlist' },
-  });
+  }, [icon('setlist')]);
   setlistButton.addEventListener('click', () => navigate('/setlists'));
 
   render();

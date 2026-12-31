@@ -1,5 +1,6 @@
 // Layar pengaturan (docs/05-UI-UX.md §5). Setiap perubahan langsung disimpan.
 // Bagian Data: export semua data ke file JSON & import (gabung per id, tidak menghapus apa pun).
+import { icon } from '../components/icons';
 import { version } from '../../../package.json';
 import { EASY_LEVELS, isEasyLevel } from '../../core/simplifier';
 import { FONT_SIZE_RANGE, SCROLL_SPEED_RANGE } from '../../store/schema';
@@ -165,9 +166,8 @@ export function renderSettings(): Screen {
 
   const backButton = h('button', {
     class: 'btn btn-ghost',
-    text: '←',
     attrs: { type: 'button', 'aria-label': 'Kembali ke perpustakaan' },
-  });
+  }, [icon('back')]);
   backButton.addEventListener('click', () => navigate('/'));
 
   return {

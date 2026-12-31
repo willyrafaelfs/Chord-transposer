@@ -1,5 +1,6 @@
 // Layar daftar setlist (#/setlists) dan edit setlist (#/setlist/:id). Lihat docs/05-UI-UX.md §4.
 // Kunci & level per item disimpan ke item setlist, bukan ke lagu.
+import { icon } from '../components/icons';
 import { keyDifficulty } from '../../core/key-difficulty';
 import { keysOfMode, normalizeOffset, parseKey, transposeKey } from '../../core/keys';
 import { parseSong } from '../../core/parser';
@@ -32,7 +33,7 @@ export const setlistPath = (id: string): string => `/setlist/${encodeURIComponen
 export const setlistPlayPath = (id: string, index: number): string => `${setlistPath(id)}/play/${index}`;
 
 function backButton(label: string, path: string): HTMLButtonElement {
-  const button = h('button', { class: 'btn btn-ghost', text: '←', attrs: { type: 'button', 'aria-label': label } });
+  const button = h('button', { class: 'btn btn-ghost', attrs: { type: 'button', 'aria-label': label } }, [icon('back')]);
   button.addEventListener('click', () => navigate(path));
   return button;
 }
@@ -157,26 +158,28 @@ export function renderSetlistEditor(params: RouteParams): Screen {
       navigate(setlistPlayPath(id, index));
     });
 
-    const iconButton = (text: string, cls: string, label: string, disabled: boolean, action: () => void): HTMLButtonElement => {
-      const button = h('button', { class: `btn btn-ghost ${cls}`, text, attrs: { type: 'button', 'aria-label': label } });
+    const iconButton = (name: 'up' | 'down' | 'close', cls: string, label: string, disabled: boolean, action: () => void): HTMLButtonElement => {
+      const button = h('button', { class: `btn btn-ghost ${cls}`, attrs: { type: 'button', 'aria-label': label } }, [
+        icon(name),
+      ]);
       button.disabled = disabled;
       button.addEventListener('click', action);
       return button;
     };
     const name = songTitle(song);
-    const up = iconButton('↑', 'move-up', `Naikkan ${name}`, index === 0, () => {
+    const up = iconButton('up', 'move-up', `Naikkan ${name}`, index === 0, () => {
       if (store.moveSetlistItem(id, index, -1)) {
         renderItems();
         focusItemControl(index - 1, '.move-up');
       }
     });
-    const down = iconButton('↓', 'move-down', `Turunkan ${name}`, index === total - 1, () => {
+    const down = iconButton('down', 'move-down', `Turunkan ${name}`, index === total - 1, () => {
       if (store.moveSetlistItem(id, index, 1)) {
         renderItems();
         focusItemControl(index + 1, '.move-down');
       }
     });
-    const remove = iconButton('✕', 'remove', `Hapus ${name} dari setlist`, false, () => {
+    const remove = iconButton('close', 'remove', `Hapus ${name} dari setlist`, false, () => {
       if (!store.removeSetlistItem(id, index)) return;
       renderItems();
       focusItemControl(Math.min(index, total - 2), '.remove');

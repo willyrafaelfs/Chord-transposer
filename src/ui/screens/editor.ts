@@ -1,5 +1,6 @@
 // Layar editor: tambah/edit lagu. Lihat docs/05-UI-UX.md §2.
 // Isian disimpan otomatis sebagai draft supaya tidak hilang kalau halaman tertutup tidak sengaja.
+import { icon } from '../components/icons';
 import { MAJOR_KEY_NAMES, MINOR_KEY_NAMES } from '../../core/keys';
 import { cleanPastedSong } from '../../core/paste-cleaner';
 import { extractTitleArtist } from '../../core/song-meta';
@@ -157,7 +158,7 @@ export function renderEditor(params: RouteParams): Screen {
   const preview = h('div', { class: 'preview', attrs: { id: 'editor-preview' } });
   preview.hidden = true;
 
-  const cancelButton = h('button', { class: 'btn btn-ghost', text: '← Batal', attrs: { type: 'button' } });
+  const cancelButton = h('button', { class: 'btn btn-ghost', attrs: { type: 'button' } }, [icon('back'), 'Batal']);
   const saveButton = h('button', { class: 'btn btn-primary', text: 'Simpan', attrs: { type: 'button' } });
 
   const draftNotice = h('div', { class: 'notice', attrs: { role: 'status' } });
@@ -196,11 +197,14 @@ export function renderEditor(params: RouteParams): Screen {
   const button = (text: string, extraClass = ''): HTMLButtonElement =>
     h('button', { class: `btn ${extraClass}`.trim(), text, attrs: { type: 'button' } });
 
-  const swapButton = button('⇄');
+  const swapButton = button('');
+  swapButton.append(icon('swap'));
   swapButton.setAttribute('aria-label', 'Tukar judul dan artis');
-  const pasteButton = button('📋 Tempel');
-  const searchLink = h('a', { class: 'btn', text: '🔍 Cari chord', attrs: { target: '_blank', rel: 'noopener' } });
-  const cleanButton = button('✨ Bersihkan');
+  const pasteButton = button('Tempel');
+  pasteButton.prepend(icon('paste'));
+  const searchLink = h('a', { class: 'btn', attrs: { target: '_blank', rel: 'noopener' } }, [icon('search'), 'Cari chord']);
+  const cleanButton = button('Bersihkan');
+  cleanButton.prepend(icon('clean'));
   const keyNote = h('div', { class: 'key-note', attrs: { 'aria-live': 'polite' } });
   const cleanNotice = h('div', { class: 'notice', attrs: { role: 'status' } });
   const capoNotice = h('div', { class: 'notice is-stacked' });
@@ -227,7 +231,8 @@ export function renderEditor(params: RouteParams): Screen {
     capoNotice.hidden = capo === null;
     if (capo === null) return;
     const applied = lastOffset === capo;
-    const toggle = button(applied ? `✓ Nada disamakan (+${capo})` : `Samakan nadanya (+${capo})`);
+    const toggle = button(applied ? `Nada disamakan (+${capo})` : `Samakan nadanya (+${capo})`);
+    if (applied) toggle.prepend(icon('check'));
     toggle.setAttribute('aria-pressed', String(applied));
     toggle.addEventListener('click', () => {
       lastOffset = applied ? undefined : (capo ?? undefined);

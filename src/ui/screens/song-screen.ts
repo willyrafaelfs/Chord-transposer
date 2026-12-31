@@ -2,6 +2,7 @@
 // wake lock, ketuk lagu untuk sembunyikan kontrol (docs/05-UI-UX.md §3). Dipakai untuk lagu
 // biasa (#/song/:id) dan lagu di dalam setlist (#/setlist/:id/play/:index, §4): bedanya hanya
 // di mana kunci & level disimpan dan navigasi ◀ ▶ / swipe.
+import { icon } from '../components/icons';
 import { keyDifficulty } from '../../core/key-difficulty';
 import { keyInfoText, keysOfMode, normalizeOffset, parseKey, transposeKey } from '../../core/keys';
 import { parseSong } from '../../core/parser';
@@ -89,9 +90,8 @@ export function renderSongScreen(song: Song, context: SongScreenContext): Screen
 
   const backButton = h('button', {
     class: 'btn btn-ghost',
-    text: '←',
     attrs: { type: 'button', 'aria-label': context.back.label },
-  });
+  }, [icon('back')]);
   const info = h('span', { class: 'key-info', attrs: { 'aria-live': 'polite' } });
   const body = h('main', { class: 'screen-body' });
 
@@ -113,9 +113,8 @@ export function renderSongScreen(song: Song, context: SongScreenContext): Screen
   const playButton = h('button', { class: 'btn play-button', attrs: { type: 'button' } }, [playIcon, playSpeed]);
   const wakeIndicator = h('button', {
     class: 'btn btn-ghost wake-indicator',
-    text: '☾',
     attrs: { type: 'button', 'aria-label': 'Layar bisa mati', title: 'Layar bisa mati' },
-  });
+  }, [icon('moon')]);
   wakeIndicator.hidden = true;
   const levelSelect = h(
     'select',
@@ -200,7 +199,7 @@ export function renderSongScreen(song: Song, context: SongScreenContext): Screen
   // ---------- auto-scroll ----------
   let touchStoppedAt = -Infinity;
   const showPlayState = (running: boolean): void => {
-    playIcon.textContent = running ? '⏸' : '▶';
+    playIcon.replaceChildren(icon(running ? 'pause' : 'play'));
     playSpeed.textContent = String(scrollSpeed);
     playButton.setAttribute('aria-pressed', String(running));
     playButton.setAttribute(
@@ -264,21 +263,23 @@ export function renderSongScreen(song: Song, context: SongScreenContext): Screen
 
   // ---------- setlist: ◀ 2/8 ▶ dan swipe ----------
   const nav = context.setlist;
-  const navButton = (text: string, label: string, action: (() => void) | null): HTMLButtonElement => {
-    const button = h('button', { class: 'btn btn-ghost setlist-nav', text, attrs: { type: 'button', 'aria-label': label } });
+  const navButton = (name: 'back' | 'next', label: string, action: (() => void) | null): HTMLButtonElement => {
+    const button = h('button', { class: 'btn btn-ghost setlist-nav', attrs: { type: 'button', 'aria-label': label } }, [
+      icon(name),
+    ]);
     button.disabled = action === null;
     button.addEventListener('click', () => action?.());
     return button;
   };
   const setlistControls = nav
     ? [
-        navButton('◀', 'Lagu sebelumnya', nav.onPrev),
+        navButton('back', 'Lagu sebelumnya', nav.onPrev),
         h('span', {
           class: 'setlist-position',
           text: `${nav.position}/${nav.total}`,
           attrs: { 'aria-label': `Lagu ${nav.position} dari ${nav.total}` },
         }),
-        navButton('▶', 'Lagu berikutnya', nav.onNext),
+        navButton('next', 'Lagu berikutnya', nav.onNext),
       ]
     : [];
   const removeSwipe = nav

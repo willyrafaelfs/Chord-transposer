@@ -1,5 +1,6 @@
 // Dialog pilih lagu dari perpustakaan (dengan pencarian), untuk menambah lagu ke setlist.
 // Ketuk lagu = langsung ditambahkan; dialog tetap terbuka supaya bisa menambah beberapa lagu.
+import { icon } from './icons';
 import type { Song } from '../../store/schema';
 import { songTitle } from '../text';
 import { openDialog } from './dialog';
@@ -31,7 +32,7 @@ export function openSongPicker(options: SongPickerOptions): void {
             h('span', { class: 'song-row-title', text: songTitle(song) }),
             ...(song.artist ? [h('span', { class: 'song-row-artist', text: song.artist })] : []),
           ]),
-          h('span', { class: 'picker-added', text: count > 0 ? `✓ ${count}×` : '+' }),
+          h('span', { class: 'picker-added' }, count > 0 ? [icon('check'), `${count}×`] : [icon('plus')]),
         ]);
         row.setAttribute('aria-label', `Tambah ${songTitle(song)}${count > 0 ? `, sudah ditambahkan ${count} kali` : ''}`);
         row.addEventListener('click', () => {
