@@ -1,35 +1,59 @@
-/* Gaya global. Palet & tipografi dari docs/05-UI-UX.md. Mobile-first (acuan 360px). */
+/* Gaya global: "kaca tenang" (docs/05-UI-UX.md). Mobile-first (acuan 360px).
+   Blur hanya di bar, dok, dan dialog; area lirik dibuat pekat supaya terbaca di panggung redup. */
 :root {
-  --bg: #0f1115;
-  --surface: #1a1d24;
-  --surface-2: #252a33;
-  --border: #2f3541;
-  --text: #f2f2f2;
-  --muted: #8b93a3;
+  --bg: #0b0e19;
+  --glow-warm: rgb(255 166 43 / 0.2);
+  --glow-cool: rgb(72 110 255 / 0.28);
+  --glow-teal: rgb(32 190 200 / 0.16);
+  --surface: rgb(255 255 255 / 0.06);
+  --surface-2: rgb(255 255 255 / 0.1);
+  --border: rgb(255 255 255 / 0.13);
+  --shine: rgb(255 255 255 / 0.14);
+  --bar: rgb(22 27 46 / 0.62);
+  --panel: rgb(28 33 54 / 0.86);
+  --reading: rgb(6 8 15 / 0.66);
+  --option-bg: #1c2136;
+  --shadow: rgb(0 0 0 / 0.4);
+  --text: #f4f5f8;
+  --muted: #a3abc0;
   --chord: #ffb43a;
-  --accent: #4fc3f7;
-  --danger: #ff6b6b;
-
+  --accent: #6fd0ff;
+  --on-accent: #04121f;
+  --danger: #ff7b7b;
+  
   --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-song: 'JetBrains Mono', 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --song-size: 18px;
   --touch: 48px;
   --gap: 8px;
-  --radius: 10px;
-
+  --radius: 14px;
+  --radius-lg: 22px;
+  --blur: blur(18px) saturate(160%);
+  
   color-scheme: dark;
 }
 
 [data-theme='light'] {
-  --bg: #ffffff;
-  --surface: #f1f3f6;
-  --surface-2: #e4e7ec;
-  --border: #d0d5dd;
-  --text: #111;
-  --muted: #5b6270;
-  --chord: #c2410c;
-  --accent: #0369a1;
-
+  --bg: #edf0f8;
+  --glow-warm: rgb(255 170 60 / 0.3);
+  --glow-cool: rgb(90 130 255 / 0.24);
+  --glow-teal: rgb(40 190 190 / 0.18);
+  --surface: rgb(255 255 255 / 0.62);
+  --surface-2: rgb(255 255 255 / 0.82);
+  --border: rgb(30 40 80 / 0.14);
+  --shine: rgb(255 255 255 / 0.9);
+  --bar: rgb(255 255 255 / 0.6);
+  --panel: rgb(250 251 255 / 0.9);
+  --reading: rgb(255 255 255 / 0.86);
+  --option-bg: #ffffff;
+  --shadow: rgb(30 40 90 / 0.16);
+  --text: #10131c;
+  --muted: #4d556a;
+  --chord: #b23c07;
+  --accent: #035f92;
+  --on-accent: #ffffff;
+  --danger: #b91c1c;
+  
   color-scheme: light;
 }
 
@@ -58,8 +82,41 @@ body {
   overscroll-behavior-x: none;
 }
 
+body {
+  background:
+    radial-gradient(120% 60% at 100% 0%, var(--glow-warm), transparent 60%),
+    radial-gradient(110% 70% at 0% 45%, var(--glow-cool), transparent 65%),
+    radial-gradient(100% 55% at 80% 100%, var(--glow-teal), transparent 65%),
+    var(--bg);
+}
+
 #app {
   height: 100%;
+}
+
+option,
+optgroup {
+  background: var(--option-bg);
+  color: var(--text);
+}
+
+.icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-more {
+  stroke-width: 3;
+}
+
+.icon-play {
+  fill: currentColor;
 }
 
 button,
@@ -102,8 +159,11 @@ textarea {
   min-height: 56px;
   padding: 4px 8px;
   padding-top: max(4px, env(safe-area-inset-top));
-  background: var(--surface);
+  background: var(--bar);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 6px 18px var(--shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
 
 .topbar-title {
@@ -129,10 +189,15 @@ textarea {
   flex: none;
   display: flex;
   gap: var(--gap);
+  margin: 6px 8px;
+  margin-bottom: max(8px, env(safe-area-inset-bottom));
   padding: 8px;
-  padding-bottom: max(8px, env(safe-area-inset-bottom));
-  background: var(--surface);
-  border-top: 1px solid var(--border);
+  background: var(--bar);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--shine), 0 10px 28px var(--shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
 
 /* ---------- Tombol & input ---------- */
@@ -151,6 +216,8 @@ textarea {
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
+  gap: 8px;
+  box-shadow: inset 0 1px 0 var(--shine);
 }
 
 .btn:active {
@@ -163,14 +230,15 @@ textarea {
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #0b0d10;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, white), var(--accent));
+  border-color: transparent;
+  color: var(--on-accent);
 }
 
 .btn-ghost {
   background: transparent;
   border-color: transparent;
+  box-shadow: none;
 }
 
 .select {
@@ -237,6 +305,7 @@ textarea {
   border-radius: var(--radius);
   background: var(--bg);
   overflow-x: auto;
+  background: var(--reading);
 }
 
 /* ---------- Lagu (dipakai di tampilan lagu & pratinjau) ---------- */
@@ -442,6 +511,7 @@ button.song-chord:active {
   background: var(--danger);
   border-color: var(--danger);
   color: #0b0d10;
+  color: var(--on-accent);
 }
 
 /* ---------- Dialog & menu aksi ---------- */
@@ -453,10 +523,16 @@ button.song-chord:active {
   border-radius: 14px;
   background: var(--surface);
   color: var(--text);
+  background: var(--panel);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--shine), 0 20px 48px var(--shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
 
 .dialog::backdrop {
   background: rgb(0 0 0 / 0.6);
+  background: rgb(4 6 14 / 0.55);
 }
 
 .dialog-box {
@@ -491,6 +567,7 @@ button.song-chord:active {
   margin: auto auto 0;
   border-radius: 14px 14px 0 0;
   border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
 .sheet-box {
@@ -556,6 +633,9 @@ button.song-chord:active {
   background: var(--surface-2);
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.4);
   transform: translateX(-50%);
+  background: var(--panel);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 }
 
 .toast.is-warning {
@@ -588,6 +668,7 @@ button.song-chord:active {
 
 .search-input {
   background: var(--bg);
+  background: var(--surface);
 }
 
 .library-body {
@@ -596,14 +677,23 @@ button.song-chord:active {
 
 .song-list {
   list-style: none;
-  margin: 0;
+  margin: 12px;
   padding: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px 0 var(--shine), 0 10px 26px var(--shadow);
 }
 
 .song-row {
   display: flex;
   align-items: stretch;
   border-bottom: 1px solid var(--border);
+}
+
+.song-row:last-child {
+  border-bottom: 0;
 }
 
 .song-row-main {
@@ -655,11 +745,16 @@ button.song-chord:active {
 
 .song-row-key {
   flex: none;
-  min-width: 2.5em;
-  color: var(--chord);
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 50px;
+  padding-bottom: 6px;
+  color: #231503;
   font-family: var(--font-song);
-  font-weight: 700;
-  text-align: right;
+  font-size: 0.95rem;
+  font-weight: 800;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 50'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd58a'/%3E%3Cstop offset='1' stop-color='%23f59a1c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M23 49C14 41 2 26 2 15C2 5 11 1 23 1s21 4 21 14c0 11-12 26-21 34z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
 .song-row-menu {
@@ -667,6 +762,12 @@ button.song-chord:active {
   align-self: center;
   margin-right: 4px;
   font-size: 1.3rem;
+}
+
+.fab .icon {
+  width: 28px;
+  height: 28px;
+  stroke-width: 2.4;
 }
 
 .fab {
@@ -680,6 +781,8 @@ button.song-chord:active {
   font-size: 2rem;
   font-weight: 400;
   box-shadow: 0 6px 20px rgb(0 0 0 / 0.45);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 0 var(--shine), 0 10px 28px var(--shadow);
 }
 
 .message-actions {
@@ -699,6 +802,8 @@ button.song-chord:active {
   border: 1px solid var(--accent);
   border-radius: var(--radius);
   background: var(--surface);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: inset 0 1px 0 var(--shine);
 }
 
 .notice p {
@@ -784,12 +889,10 @@ button.song-chord:active {
 }
 
 .settings-heading {
-  margin: 20px 0 4px;
+  margin: 22px 0 4px;
   color: var(--accent);
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .setting-row {
@@ -1091,6 +1194,10 @@ button.song-chord:active {
   color: var(--accent);
   font-weight: 700;
   text-align: right;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
 }
 
 .picker-empty {
@@ -1166,4 +1273,25 @@ button.song-chord:active {
 
 .source-row a {
   color: var(--accent);
+}
+
+/* Area lagu lebih pekat: kontras chord & lirik lebih penting daripada efek kaca. */
+.viewer > .screen-body {
+  background: var(--reading);
+}
+
+/* Tanpa dukungan blur, atau pengguna minta transparansi dikurangi: panel dibuat pekat. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --bar: var(--option-bg);
+    --panel: var(--option-bg);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme='light'] {
+    --bar: var(--option-bg);
+    --panel: var(--option-bg);
+  }
 }

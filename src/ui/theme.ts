@@ -1,7 +1,7 @@
 // Tema gelap/terang: atribut data-theme di <html> + warna bar browser (meta theme-color).
 import type { Settings } from '../store/schema';
 
-const THEME_COLOR: Readonly<Record<Settings['theme'], string>> = { dark: '#0f1115', light: '#ffffff' };
+const THEME_COLOR: Readonly<Record<Settings['theme'], string>> = { dark: '#0b0e19', light: '#edf0f8' };
 
 export function applyTheme(theme: Settings['theme']): void {
   document.documentElement.dataset.theme = theme;

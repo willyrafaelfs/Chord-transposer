@@ -9,23 +9,15 @@
 5. **Tidak ada dialog yang menghalangi saat tampil.** Semua aksi bisa dibatalkan atau tidak merusak.
 6. Bahasa UI: Indonesia, kalimat pendek.
 
-## Warna & tipografi (saran awal)
+## Warna & tipografi
 
-```css
-:root {
-  --bg: #0f1115;        /* latar */
-  --surface: #1a1d24;   /* bar & panel */
-  --text: #f2f2f2;      /* lirik */
-  --muted: #8b93a3;     /* teks sekunder, chord asli kecil */
-  --chord: #ffb43a;     /* chord — paling menonjol */
-  --accent: #4fc3f7;    /* tombol aktif, kunci terpilih */
-  --danger: #ff6b6b;
-}
-[data-theme="light"] {
-  --bg: #ffffff; --surface: #f1f3f6; --text: #111; --muted: #5b6270;
-  --chord: #c2410c; --accent: #0369a1;
-}
-```
+Tema **"kaca tenang"**. Nilai persisnya ada di variabel CSS di `src/styles/main.css`.
+
+- Latar: biru malam (`#0b0e19`; terang `#edf0f8`) dengan semburat ambar, biru, dan toska.
+- Panel kaca (tembus + blur) hanya di bar atas, dok kontrol bawah, dialog, dan toast.
+- Area lagu dibuat pekat: kontras chord (`#ffb43a`; terang `#b23c07`) lebih penting daripada efek.
+- Ciri khas: kunci lagu di daftar tampil dalam bentuk pick gitar.
+- Ikon berupa SVG garis (`src/ui/components/icons.ts`), tanpa emoji.
 
 - Lagu: font **monospace** (mis. `"JetBrains Mono", "Roboto Mono", ui-monospace, monospace`).
 - Chord **tebal** dan berwarna `--chord`; lirik normal.
