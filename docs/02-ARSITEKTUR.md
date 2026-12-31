@@ -39,12 +39,16 @@ chord-transposer/
 │  │  ├─ voicings.ts         → tabel bentuk chord + generator barre & power chord
 │  │  ├─ fretboard.ts        → hitung nada dari fret (dipakai test validasi & diagram)
 │  │  ├─ simplifier.ts       → tangga Mode Mudah
-│  │  └─ key-difficulty.ts   → skor kesulitan per kunci (lencana)
+│  │  ├─ key-difficulty.ts   → skor kesulitan per kunci (lencana)
+│  │  ├─ paste-cleaner.ts    → tempel pintar: normalisasi + potong bagian lagu (09-TEMPEL-PINTAR.md)
+│  │  ├─ song-meta.ts        → kunci tertulis, capo sumber, judul & artis dari teks
+│  │  └─ key-detect.ts       → tebak kunci asli dari chord
 │  ├─ store/
 │  │  ├─ schema.ts           → tipe data tersimpan + versi + migrasi
 │  │  └─ store.ts            → load/save, CRUD lagu & setlist, export/import
 │  └─ ui/
 │     ├─ router.ts
+│     ├─ search-link.ts      → URL tombol "Cari chord" (fungsi murni)
 │     ├─ components/         → tombol, dialog, diagram chord (SVG)
 │     ├─ screens/
 │     │  ├─ library.ts       → daftar lagu + cari
@@ -57,7 +61,8 @@ chord-transposer/
 │     └─ platform/
 │        ├─ wake-lock.ts
 │        ├─ auto-scroll.ts
-│        └─ service-worker.ts → daftarkan sw.js (produksi + HTTPS saja)
+│        ├─ service-worker.ts → daftarkan sw.js (produksi + HTTPS saja)
+│        └─ share-target.ts  → baca ?share_title/text/url saat dibuka dari Bagikan (Android)
 └─ tests/
    ├─ notes.test.ts
    ├─ keys.test.ts
@@ -66,7 +71,12 @@ chord-transposer/
    ├─ transposer.test.ts
    ├─ voicings.test.ts       → validasi nada setiap bentuk chord
    ├─ simplifier.test.ts
-   └─ key-difficulty.test.ts
+   ├─ key-difficulty.test.ts
+   ├─ paste-cleaner.test.ts
+   ├─ song-meta.test.ts
+   ├─ key-detect.test.ts
+   ├─ search-link.test.ts
+   └─ share-target.test.ts
 ```
 
 ## Tipe data inti (core)
@@ -156,6 +166,7 @@ interface Song {
   createdAt: number;             // Date.now()
   updatedAt: number;             // terakhir isi lagu diubah (bukan saat ganti kunci)
   lastOpenedAt: number;          // terakhir dibuka; urutan perpustakaan (terbaru di atas)
+  sourceUrl?: string;            // link sumber, hanya https://, ≤ 2048 karakter (skema tetap versi 1)
 }
 
 interface Setlist {
@@ -236,6 +247,10 @@ keyDifficulty(lines: ParsedLine[], originalKey: KeyInfo, level: EasyLevel, cache
 | `#/setlist/:id` | Edit setlist |
 | `#/setlist/:id/play/:index` | Tampilan lagu dalam setlist |
 | `#/settings` | Pengaturan |
+
+Dibuka dari menu **Bagikan** Android: `./?share_title=…&share_text=…&share_url=…`. `main.ts`
+membaca query ini sekali sebelum router jalan, menghapusnya dengan `history.replaceState`, lalu
+membuka `#/song/new` (lihat `09-TEMPEL-PINTAR.md` §7).
 
 ## Deploy
 

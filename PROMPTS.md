@@ -161,6 +161,44 @@ Lakukan review menyeluruh project ini terhadap docs/01-PRD.md dan docs/07-ROADMA
 Laporkan dulu temuanmu sebagai daftar, jangan langsung mengubah kode.
 ```
 
+## Prompt 12 — Tempel pintar (core)
+
+```
+Baca docs/09-TEMPEL-PINTAR.md bagian 1–5, lalu kerjakan Fase 12 di docs/07-ROADMAP.md.
+Tulis test dulu dari bagian I, J, dan K di docs/06-TEST-CASES.md (termasuk test yang membaca
+docs/contoh-tempel.txt dan versi \r\n-nya), lalu implementasikan src/core/paste-cleaner.ts,
+src/core/song-meta.ts, dan src/core/key-detect.ts sampai semua test lulus.
+Pakai deteksi baris chord dan analyzeQuality yang sudah ada; jangan membuat aturan deteksi chord baru.
+Spasi di dalam baris lagu tidak boleh berubah. Kalau ada kasus yang tidak tercakup, berhenti dan tanya saya.
+Akhiri dengan npm test, centang checklist, dan ringkasan.
+```
+
+## Prompt 13 — Tempel pintar di editor + Cari chord
+
+```
+Kerjakan Fase 13 di docs/07-ROADMAP.md, ikuti docs/09-TEMPEL-PINTAR.md bagian 6.
+- Tempel ke kotak lagu yang kosong → bersihkan otomatis + baris info dengan tombol Batalkan.
+- Tombol Tempel (clipboard), Bersihkan, Cari chord (link ke Google), dan ⇄ untuk menukar judul–artis.
+- Isi otomatis judul/artis/kunci hanya untuk field yang masih kosong / belum diubah pengguna,
+  dengan label asal kuncinya.
+- Peringatan capo sumber dengan tombol yang hanya mengisi lastOffset (teks lagu tidak diubah).
+- Tambahkan sourceUrl opsional ke skema (versi tetap 1) sampai ke export/import.
+Tulis test M dan N dulu. Pakai mode Plan dan tunjukkan rencananya sebelum menulis kode.
+Cek tampilan di lebar 360px: tombol baru tidak boleh membuat layout meluber.
+```
+
+## Prompt 14 — Bagikan dari Android
+
+```
+Kerjakan Fase 14 di docs/07-ROADMAP.md, ikuti docs/09-TEMPEL-PINTAR.md bagian 7.
+- Tambahkan share_target (method GET) ke public/manifest.webmanifest.
+- Tulis test L dulu, lalu implementasikan src/ui/platform/share-target.ts.
+- Baca query share di main.ts sebelum startRouter, hapus dengan history.replaceState, buka #/song/new.
+- Kalau ada draft lagu baru yang belum disimpan, tanya dulu lewat dialog buatan sendiri.
+Pastikan service worker tetap menyajikan index.html untuk URL dengan query string (tambahkan test kalau belum ada).
+Setelah selesai, jelaskan cara mencobanya di HP Android setelah deploy.
+```
+
 ---
 
 ## Prompt bantuan (pakai kapan saja)

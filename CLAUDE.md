@@ -41,7 +41,9 @@ npm run build        # build produksi ke dist/
 | `docs/06-TEST-CASES.md` | Kasus uji dengan hasil yang diharapkan |
 | `docs/07-ROADMAP.md` | Fase pengerjaan + checklist |
 | `docs/08-DEPLOY.md` | Deploy HTTPS (GitHub Pages / Netlify), pindah data, pasang di HP |
+| `docs/09-TEMPEL-PINTAR.md` | Tempel pintar, tebak kunci, tombol Cari chord, Bagikan dari Android |
 | `docs/contoh-lagu.txt` | Lagu contoh untuk uji manual |
+| `docs/contoh-tempel.txt` | Contoh halaman situs chord yang berantakan (uji tempel pintar) |
 
 ## Aturan kerja (WAJIB)
 

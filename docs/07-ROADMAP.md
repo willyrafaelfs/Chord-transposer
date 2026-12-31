@@ -76,3 +76,26 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [ ] Masukkan 5–10 lagu nyata, coba semua kunci
 - [ ] Catat chord yang terasa sulit / salah → perbaiki data voicing atau aturan
 - [ ] Uji di cahaya redup, satu tangan, sambil memegang gitar
+
+## Fase 12 — Tempel pintar (core)
+Spesifikasi: `09-TEMPEL-PINTAR.md` §1–5.
+- [ ] `paste-cleaner.ts`: normalisasi, baris chord kuat/lemah, rentang lagu, buang sampah
+- [ ] `song-meta.ts`: kunci tertulis, capo sumber, judul & artis
+- [ ] `key-detect.ts`: skor derajat, tie-break, keyakinan
+- [ ] Test I, J, K lulus (termasuk `docs/contoh-tempel.txt`)
+
+## Fase 13 — Tempel pintar di editor + Cari chord
+Spesifikasi: `09-TEMPEL-PINTAR.md` §6.
+- [ ] Tempel ke kotak kosong → dibersihkan + baris info dengan Batalkan
+- [ ] Tombol Tempel (clipboard), Bersihkan, ⇄ judul–artis
+- [ ] Isi otomatis judul/artis/kunci + label "dari teks" / "ditebak · yakin/kurang yakin"
+- [ ] Peringatan capo sumber + tombol samakan nada (hanya `lastOffset`)
+- [ ] `search-link.ts` + tombol Cari chord, test M lulus
+- [ ] `sourceUrl` di skema, editor, export/import; test N lulus
+
+## Fase 14 — Bagikan dari Android
+Spesifikasi: `09-TEMPEL-PINTAR.md` §7.
+- [ ] `share_target` di `manifest.webmanifest` (GET)
+- [ ] `share-target.ts`: `parseShareParams` + test L lulus
+- [ ] Alur boot di `main.ts` (sebelum router), `replaceState`, dialog ganti draft
+- [ ] Deploy, lalu dicoba di HP: *Pilih semua → Bagikan → Chord Transposer* dan bagikan link saja

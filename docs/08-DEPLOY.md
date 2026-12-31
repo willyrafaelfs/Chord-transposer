@@ -56,6 +56,13 @@ terakhir diedit yang dipakai. Pengaturan di perangkat tujuan tidak diubah.
 - [ ] **Versi baru:** setelah deploy berikutnya, buka aplikasi saat online. Muncul pesan
   "Versi baru aplikasi sudah terpasang…". Tutup lalu buka lagi.
 
+## Menu Bagikan (Android)
+
+Setelah Fase 14 di-deploy, **Chord Transposer** muncul di menu **Bagikan** Chrome kalau aplikasinya
+dipasang lewat Chrome. Chrome memperbarui aplikasi yang sudah terpasang secara berkala, jadi bisa
+butuh waktu. Kalau tidak kunjung muncul: **Export dulu** (lihat Cadangan), hapus aplikasi dari
+layar utama, pasang ulang dari Chrome, lalu Import kalau lagunya hilang.
+
 ## Cadangan
 
 Menghapus data situs/riwayat browser atau mencopot aplikasi akan menghapus lagu. Export

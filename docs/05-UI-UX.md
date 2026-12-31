@@ -79,6 +79,8 @@
 - Pratinjau: chord yang terdeteksi diberi warna, sehingga baris yang gagal terdeteksi kelihatan.
 - `textarea` pakai `wrap="off"` dan `spellcheck="false"`, font 16px (mencegah zoom otomatis di iOS).
 - Ada draft otomatis: isi form tidak hilang kalau halaman tertutup tidak sengaja.
+- Tempel pintar, tombol **Tempel** / **Cari chord** / **Bersihkan**, tombol ⇄ judul–artis, label
+  tebakan kunci, peringatan capo sumber, dan link sumber: lihat `09-TEMPEL-PINTAR.md` §6.
 
 ### 3. Tampilan lagu / Mode panggung (`#/song/:id`)
 

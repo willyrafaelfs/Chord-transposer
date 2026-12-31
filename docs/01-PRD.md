@@ -25,7 +25,9 @@ atau chord barre.
 
 - Fitur capo dalam bentuk apa pun.
 - Akun, login, sinkronisasi cloud, backend.
-- Mencari/mengambil lagu dari internet secara otomatis.
+- Mengambil isi halaman dari link secara otomatis (butuh server, rapuh, dan melanggar aturan
+  banyak situs chord). Gantinya: tempel pintar, tombol Cari chord, dan Bagikan dari Android
+  (lihat `09-TEMPEL-PINTAR.md`).
 - Pemutar audio, metronom, tuner.
 
 ## Fitur
@@ -75,6 +77,20 @@ atau chord barre.
 |---|---|---|
 | P1 | Export & import semua data (JSON) | Bisa pindah HP tanpa kehilangan lagu |
 | P2 | PWA: bisa dipasang di layar utama & jalan offline | Buka tanpa internet setelah sekali dibuka |
+
+### Tambah lagu lebih cepat (setelah uji lapangan)
+
+Spesifikasi lengkap: `09-TEMPEL-PINTAR.md`.
+
+| ID | Fitur | Kriteria selesai |
+|---|---|---|
+| T1 | Tempel pintar: tempel satu halaman penuh, sampah di sekitar lagu dibuang otomatis | Kasus uji I lulus; spasi di dalam baris tidak berubah; bisa dibatalkan |
+| T2 | Judul, artis, dan kunci tertulis (`Do = C`) terisi otomatis dari teks | Kasus uji J lulus; hanya mengisi field yang masih kosong |
+| T3 | Tebak kunci asli dari chord, dengan label yakin/kurang yakin | Kasus uji K lulus; pengguna tetap bisa mengganti |
+| T4 | Tombol **Cari chord** membuka Google dengan judul + artis + "chord" | Kasus uji M lulus |
+| T5 | Bagikan dari Chrome Android ke aplikasi → editor terisi | Kasus uji L lulus; dicoba di HP |
+| T6 | Simpan link sumber lagu (`sourceUrl`) | Kasus uji N lulus; ikut export/import |
+| T7 | Peringatan sumber yang ditulis untuk capo + tombol samakan nada | Teks lagu tidak diubah, hanya `lastOffset` |
 
 ## Ukuran keberhasilan
 

@@ -176,3 +176,132 @@ Lagu: satu baris chord `C  G  Am  F`, kunci asli C.
 | D | original | D A Bm G | 1 (Bm) | ●● |
 | Eb | original | Eb Bb Cm Ab | 4 | ●●● |
 | Eb | simple | semua pakai bentuk mini (level 2) | 0 | ● |
+
+## I. Tempel pintar (`paste-cleaner.test.ts`)
+
+Contoh halaman berantakan: `docs/contoh-tempel.txt` (menu, judul, `Do = C`, iklan & URL di tengah
+lagu, NBSP, karakter lebar-nol, komentar, dan indeks artis `A`–`H` di bawah).
+
+| Hasil | Nilai |
+|---|---|
+| `ok` | `true` |
+| `content` | sama persis dengan `docs/contoh-lagu.txt` mulai baris `Intro:` sampai akhir (tanpa baris kosong di akhir) |
+| `removedBefore` | 6 |
+| `removedAfter` | 13 |
+| `removedInside` | 2 |
+
+Teks yang sama dengan `\n` diganti `\r\n` harus memberi hasil yang sama.
+
+Kasus kecil (`\n` = ganti baris, `\t` = tab):
+
+| Input | `ok` | `content` |
+|---|---|---|
+| `Judul\n\nIntro\nC  G  Am  F\nLirik satu dua` | true | `Intro\nC  G  Am  F\nLirik satu dua` |
+| `A\nB\nC\nMenu\n\nA\nAku datang padaMu` | true | `A\nAku datang padaMu` |
+| `C\tG\nKasih setia` | true | `C       G\nKasih setia` (C + 7 spasi) |
+| `Menu\nG\nLirik lagu ini\n\nKomentar\nBagus sekali lagunya` | true | `G\nLirik lagu ini` |
+| `Menu atas\n[C]Tuhan [G/B]baik\n[Am]sela[F]manya\nKomentar` | true | `[C]Tuhan [G/B]baik\n[Am]sela[F]manya` |
+| `Hanya teks biasa\ntanpa chord` | false | `Hanya teks biasa\ntanpa chord` |
+
+## J. Metadata (`song-meta.test.ts`)
+
+`extractKeyHint([baris])`:
+
+| Baris | Hasil |
+|---|---|
+| `Do = C` | `C` |
+| `Do=G` | `G` |
+| `do = f#` | `F#` |
+| `Kunci: Bb` | `Bb` |
+| `Key: Am` | `Am` |
+| `Nada dasar: D` | `D` |
+| `Kunci dasar = Ebm` | `D#m` (dinormalkan) |
+| `Intro (Do = A)` | `A` |
+| `Chord: D` | `null` |
+| `Dolar = C` | `null` |
+
+`extractCapo([baris])`:
+
+| Baris | Hasil |
+|---|---|
+| `Capo 2` | 2 |
+| `Capo: 3` | 3 |
+| `capo 0` | `null` |
+| `Tanpa capo` | `null` |
+
+`extractTitleArtist([baris])`:
+
+| Baris | Judul | Artis |
+|---|---|---|
+| `Chord Lagu Contoh - Penyanyi Contoh` | Lagu Contoh | Penyanyi Contoh |
+| `Kunci Gitar Lagu Pagi – Band Contoh` | Lagu Pagi | Band Contoh |
+| `Lirik dan Chord Lagu Pagi - Band Contoh` | Lagu Pagi | Band Contoh |
+| `Chord Kunci Gitar Lagu Pagi - Band Contoh` | Lagu Pagi | Band Contoh |
+| `Lagu Pagi - Band Contoh Chord` | Lagu Pagi | Band Contoh |
+| `Lagu Pagi (Chord Gitar) - Band Contoh` | Lagu Pagi | Band Contoh |
+| `Chord Lagu Pagi - Band Contoh \| Situs Chord` | Lagu Pagi | Band Contoh |
+| `Chord Gitar Terbaru` | `null` | |
+| `chordcontoh.com - Chord Terlengkap` | `null` | |
+| `Beranda - Kontak` | `null` | |
+
+Header dari `docs/contoh-tempel.txt` → kunci `C`, capo `null`, judul `Lagu Contoh`, artis `Penyanyi Contoh`.
+
+## K. Tebak kunci (`key-detect.test.ts`)
+
+Input: satu baris chord (dipisah dua spasi), atau file.
+
+| Chord | Kunci | Keyakinan |
+|---|---|---|
+| `C G Am F` | C | low |
+| `Am F C G` | Am | low |
+| `G D Em C` | G | low |
+| `D A Bm G` | D | low |
+| `Em C G D` | Em | low |
+| `E B C#m A` | E | low |
+| `Bb F Gm Eb` | Bb | low |
+| `A E/G# F#m D` | A | low |
+| `Cm Ab Eb Bb` | Cm | low |
+| `F Bb C F` | F | high |
+| `Dm Bb C A7 Dm` | Dm | high |
+| `G/B C D G` | G | high |
+| `C Am F G7 C` | C | high |
+| `Dsus4 D` | D | high |
+| `C` | C | high |
+| (tidak ada chord) | `null` | |
+| `docs/contoh-lagu.txt` | C | high |
+
+## L. Bagikan (`share-target.test.ts`)
+
+Input ditulis sebagai parameter yang sudah di-decode. `—` = parameter tidak ada.
+
+| share_title | share_text | share_url | Hasil |
+|---|---|---|---|
+| — | — | — | `null` |
+| (hanya `?foo=1`) | | | `null` |
+| `  ` | (kosong) | — | `null` |
+| `Chord Lagu Pagi - Band Contoh \| Situs` | — | `https://contoh.com/lagu` | title `Chord Lagu Pagi - Band Contoh \| Situs`, text `""`, url `https://contoh.com/lagu` |
+| — | `https://contoh.com/lagu` | — | title `""`, text `""`, url `https://contoh.com/lagu` |
+| — | `"C  G\nLirik lagu ini"\nhttps://contoh.com/lagu#:~:text=Lirik%20lagu` | — | text `C  G\nLirik lagu ini`, url `https://contoh.com/lagu` |
+| — | `C  G\nLirik lagu ini` | — | text `C  G\nLirik lagu ini`, tanpa url |
+| — | `https://contoh.com/a` | `https://contoh.com/b` | text `""`, url `https://contoh.com/b` |
+| — | — | `http://contoh.com/lagu` | text `""`, tanpa url (bukan https) |
+| — | `\n   C   G\nLirik lagu ini\n` | — | text `   C   G\nLirik lagu ini` (spasi awal baris pertama tetap) |
+
+## M. Link pencarian (`search-link.test.ts`)
+
+| Judul | Artis | Hasil |
+|---|---|---|
+| `Lagu Pagi` | `` | `https://www.google.com/search?q=Lagu%20Pagi%20chord` |
+| `Lagu Pagi` | `Band Contoh` | `https://www.google.com/search?q=Lagu%20Pagi%20Band%20Contoh%20chord` |
+| `Rock & Roll` | `` | `https://www.google.com/search?q=Rock%20%26%20Roll%20chord` |
+| `  ` | `` | `null` |
+
+## N. Sumber lagu (`schema.test.ts`)
+
+| `sourceUrl` saat dimuat/diimpor | Hasil |
+|---|---|
+| `https://contoh.com/lagu` | dipertahankan |
+| `http://contoh.com/lagu` | dibuang |
+| `javascript:alert(1)` | dibuang |
+| `https://` + 2100 karakter | dibuang |
+| tidak ada (data lama) | lagu tetap valid, tanpa `sourceUrl` |
