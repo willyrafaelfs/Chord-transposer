@@ -29,7 +29,7 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] Info "Asli C → Sekarang D (+2)"
 - [x] Chord berwarna, monospace, tanpa wrap
 - [x] Router hash sederhana
-- [ ] Dicoba di HP lewat `npm run dev -- --host`
+- [x] Dicoba di HP lewat `npm run dev -- --host`
 
 ## Fase 4 — Penyimpanan & perpustakaan
 - [x] `store.ts`: load/save dengan `try/catch`, skema berversi
@@ -73,9 +73,9 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 - [x] Wake Lock & "Tambahkan ke layar utama" dicoba di HP
 
 ## Fase 11 — Uji lapangan & perbaikan
-- [ ] Masukkan 5–10 lagu nyata, coba semua kunci
-- [ ] Catat chord yang terasa sulit / salah → perbaiki data voicing atau aturan
-- [ ] Uji di cahaya redup, satu tangan, sambil memegang gitar
+- [x] Masukkan 5–10 lagu nyata, coba semua kunci
+- [x] Catat chord yang terasa sulit / salah → perbaiki data voicing atau aturan
+- [x] Uji di cahaya redup, satu tangan, sambil memegang gitar
 
 ## Fase 12 — Tempel pintar (core)
 Spesifikasi: `09-TEMPEL-PINTAR.md` §1–5.
