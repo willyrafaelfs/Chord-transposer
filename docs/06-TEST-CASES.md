@@ -240,6 +240,9 @@ Kasus kecil (`\n` = ganti baris, `\t` = tab):
 | `Lagu Pagi - Band Contoh Chord` | Lagu Pagi | Band Contoh |
 | `Lagu Pagi (Chord Gitar) - Band Contoh` | Lagu Pagi | Band Contoh |
 | `Chord Lagu Pagi - Band Contoh \| Situs Chord` | Lagu Pagi | Band Contoh |
+| `Chord Dan - Band Contoh` | Dan | Band Contoh |
+| `Kunci Gitar Dan Lagi - Band Contoh` | Dan Lagi | Band Contoh |
+| `Chord & Lirik Pagi Hari - Band Contoh` | Pagi Hari | Band Contoh |
 | `Chord Gitar Terbaru` | `null` | |
 | `chordcontoh.com - Chord Terlengkap` | `null` | |
 | `Beranda - Kontak` | `null` | |

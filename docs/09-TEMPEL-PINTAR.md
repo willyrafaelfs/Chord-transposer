@@ -129,7 +129,8 @@ Untuk setiap baris, berurutan:
    kata `chord`, `kunci`, atau `lirik`. (Ini yang membuang baris menu seperti `Beranda - Kontak`.)
 3. Hapus kurung yang isinya diawali chord/kunci/lirik: `(Chord Gitar)`, `(Lirik)`.
 4. Hapus awalan berulang: `Lirik`, `Lirik Lagu`, `Chord`, `Chords`, `Chord Gitar`, `Kunci Gitar`,
-   `Kord`, boleh diikuti `dan` / `&`.
+   `Kord`. `dan` / `&` hanya ikut dibuang kalau diikuti awalan lain
+   (`Lirik dan Chord …`), supaya lagu berjudul `Dan` tidak terpotong.
 5. Hapus akhiran: `Chord`, `Chords`, `Kunci Gitar`, `Lirik`, `Chord dan Lirik`, dst.
 6. Pisah di tanda hubung pertama yang diapit spasi (`-`, `–`, `—`). Kalau dua sisinya tidak kosong:
    sisi kiri = judul, sisi kanan = artis. Kalau tidak ada tanda hubung, lanjut ke baris berikutnya.
