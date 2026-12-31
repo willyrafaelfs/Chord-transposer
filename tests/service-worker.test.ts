@@ -47,3 +47,26 @@ describe('serviceWorkerSource', () => {
     for (const event of ['install', 'activate', 'fetch']) expect(source).toContain(`'${event}'`);
   });
 });
+
+describe('navigasi dengan query (menu Bagikan)', () => {
+  it('dilayani index.html dari cache', async () => {
+    const handlers: Record<string, (event: unknown) => void> = {};
+    const self = {
+      location: new URL('https://contoh.com/app/sw.js'),
+      addEventListener: (name: string, handler: (event: unknown) => void) => {
+        handlers[name] = handler;
+      },
+    };
+    const caches = { open: async () => ({ match: async (key: unknown) => `cache:${String(key)}` }) };
+    new Function('self', 'caches', 'fetch', serviceWorkerSource('abc', ['./']))(self, caches, () => null);
+
+    let response: Promise<unknown> | undefined;
+    handlers.fetch({
+      request: { method: 'GET', mode: 'navigate', url: 'https://contoh.com/app/?share_text=C' },
+      respondWith: (value: Promise<unknown>) => {
+        response = value;
+      },
+    });
+    expect(await response).toBe('cache:https://contoh.com/app/');
+  });
+});
