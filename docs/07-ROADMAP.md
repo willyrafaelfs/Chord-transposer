@@ -79,10 +79,10 @@ checklist tercentang dan `npm test` lulus. Commit git di akhir setiap fase.
 
 ## Fase 12 — Tempel pintar (core)
 Spesifikasi: `09-TEMPEL-PINTAR.md` §1–5.
-- [ ] `paste-cleaner.ts`: normalisasi, baris chord kuat/lemah, rentang lagu, buang sampah
-- [ ] `song-meta.ts`: kunci tertulis, capo sumber, judul & artis
-- [ ] `key-detect.ts`: skor derajat, tie-break, keyakinan
-- [ ] Test I, J, K lulus (termasuk `docs/contoh-tempel.txt`)
+- [x] `paste-cleaner.ts`: normalisasi, baris chord kuat/lemah, rentang lagu, buang sampah
+- [x] `song-meta.ts`: kunci tertulis, capo sumber, judul & artis
+- [x] `key-detect.ts`: skor derajat, tie-break, keyakinan
+- [x] Test I, J, K lulus (termasuk `docs/contoh-tempel.txt`)
 
 ## Fase 13 — Tempel pintar di editor + Cari chord
 Spesifikasi: `09-TEMPEL-PINTAR.md` §6.
