@@ -58,6 +58,8 @@ baris) di sekitar lagu. Indeks artis berbahaya karena `A`–`G` adalah chord val
 - punya label (`Intro:`, `Reff`, …), atau
 - token chord satu-satunya bukan huruf polos `A`–`G` (mis. `Am`, `G/B`, `C7`).
 
+Baris keterangan kunci (`Key: C`, `Do = G`) **bukan** baris lagu.
+
 **Baris chord lemah** = baris chord yang isinya satu huruf polos `A`–`G` saja.
 
 **Baris lagu** = baris chord kuat, **atau** baris chord lemah yang baris tidak-kosong
@@ -134,6 +136,15 @@ Untuk setiap baris, berurutan:
 5. Hapus akhiran: `Chord`, `Chords`, `Kunci Gitar`, `Lirik`, `Chord dan Lirik`, dst.
 6. Pisah di tanda hubung pertama yang diapit spasi (`-`, `–`, `—`). Kalau dua sisinya tidak kosong:
    sisi kiri = judul, sisi kanan = artis. Kalau tidak ada tanda hubung, lanjut ke baris berikutnya.
+
+**Kalau tidak ada baris `Judul - Artis`** (dari contoh situs nyata), berurutan:
+- `Chord Judul (Artis)`.
+- Dua baris tidak-kosong tepat di atas baris kunci (`Key: C`) = judul lalu artis; teks sesudah
+  koma pada baris artis (nama album) dibuang.
+- `Kunci Gitar … chord` (Ultimate Guitar): semuanya jadi judul, artis dikosongkan.
+
+`Key:` / `Capo:` yang menempel ke teks sebelumnya (`EKey: E`) tetap dibaca. Label pertama
+berkurung siku (`[Verse]`, `[Verse I]`) ikut masuk lagu.
 
 Urutan "judul - artis" adalah tebakan. Editor menyediakan tombol **⇄** untuk menukar judul dan artis.
 
@@ -250,7 +261,7 @@ parseShareParams(search: string): SharedContent | null
 ```
 1. Baca `share_title`, `share_text`, `share_url`. Tidak ada satu pun (atau semuanya kosong) → `null`.
 2. Chrome sering menaruh link di `share_text`, bukan `share_url`. Jika **baris tidak-kosong
-   terakhir** dari `text` hanya berisi URL: pindahkan ke `url` (kalau `url` masih kosong) dan buang
+   terakhir** dari `text` berakhir dengan URL (sendirian, atau sesudah judul): pindahkan ke `url` (kalau `url` masih kosong) dan buang
    baris itu dari `text`.
 3. Buang baris kosong di awal dan akhir `text`. **Jangan** membuang spasi di awal baris pertama:
    itu posisi chord. Spasi di akhir boleh dibuang.

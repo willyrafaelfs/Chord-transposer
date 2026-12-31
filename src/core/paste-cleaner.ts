@@ -2,6 +2,7 @@
 // Sumber aturan: docs/09-TEMPEL-PINTAR.md §1–3. Deteksi chord memakai parser.ts.
 import { classifyToken, detectFormat, parseSong, splitTokenParens } from './parser';
 import type { ParsedLine, SongFormat } from './parser';
+import { extractKeyHint } from './song-meta';
 
 export interface CleanResult {
   /** false = tidak ada baris chord; `content` = teks setelah normalisasi saja. */
@@ -27,7 +28,10 @@ const URL_LINE_RE = /^https?:\/\/\S+$/i;
 const JUNK_PREFIX_RE = /^(?:baca juga|lihat juga|advertisement|iklan|sponsored)/i;
 /** Huruf polos: chord satu huruf yang juga lazim muncul di indeks artis. */
 const PLAIN_LETTER_RE = /^[A-G]$/;
-const NUMBER_RE = /^\d+$/;
+/** `Verse 1`, atau `Verse I` seperti di Ultimate Guitar. */
+const SECTION_NUMBER_RE = /^(?:\d+|[IVX]+)$/;
+/** Label berkurung siku: `[Verse]`. */
+const BRACKETED_RE = /^\[(.*)\]$/;
 const TAB_WIDTH = 8;
 
 function expandTabs(line: string): string {
@@ -73,6 +77,8 @@ function isSongLine(lines: readonly string[], index: number, format: SongFormat)
   if (parsed.kind !== 'chords') return false;
 
   const chords = parsed.tokens.filter((token) => token.chord !== null);
+  // `Key: C` itu keterangan kunci, bukan lagu.
+  if (chords.length === 1 && extractKeyHint([lines[index]]) !== null) return false;
   const strong =
     chords.length >= 2 ||
     parsed.tokens.some((token) => token.chord === null && classifyToken(token.text) === 'label') ||
@@ -86,9 +92,10 @@ function isLabelOnly(line: string): boolean {
   let previousLabel = false;
   return line
     .trim()
+    .replace(BRACKETED_RE, '$1')
     .split(/\s+/)
     .every((token) => {
-      const label = classifyToken(token) === 'label' || (previousLabel && NUMBER_RE.test(token));
+      const label = classifyToken(token) === 'label' || (previousLabel && SECTION_NUMBER_RE.test(token));
       previousLabel = label;
       return label;
     });
